@@ -23,6 +23,13 @@ concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: false
 
+permissions:
+  id-token: write
+  contents: write
+  pull-requests: write
+  checks: write
+  actions: write
+
 jobs:
   publish:
     uses: DEFRA/grants-config-bootstrap/.github/workflows/publish-config.yml@7a540925b7b5fc08f4db10cc73825046a80531cc
