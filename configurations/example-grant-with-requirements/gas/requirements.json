@@ -1,0 +1,2285 @@
+{
+  "code": "example-grant-with-requirements",
+  "schemaVersion": 1,
+  "subjectLabels": {
+    "action": "jsonata:subject.code & ' ' & subject.description & ', parcel ' & $replace(subject.parcel, '-', ' ')",
+    "item": "jsonata:subject.code & ' ' & subject.description & ', parcel ' & $replace(subject.parcel, '-', ' ')"
+  },
+  "subjectLocations": {
+    "action": {
+      "location": "jsonata:$replace(subject.parcel, '-', ' ')",
+      "noun": { "one": "parcel", "other": "parcels" }
+    },
+    "item": {
+      "location": "jsonata:$replace(subject.parcel, '-', ' ')",
+      "noun": { "one": "parcel", "other": "parcels" }
+    }
+  },
+  "comments": {
+    "edit": {
+      "label": "Explain this change",
+      "helpText": "You must include an explanation for auditing purposes.",
+      "mandatory": true
+    },
+    "add": {
+      "label": "Explain why this requirement is being added",
+      "helpText": "You must include an explanation for auditing purposes.",
+      "mandatory": true
+    },
+    "split": {
+      "label": "Explain why this requirement is being split",
+      "helpText": "You must include an explanation for auditing purposes.",
+      "mandatory": true
+    },
+    "remove": {
+      "label": "Explain why this requirement is being removed",
+      "helpText": "You must include an explanation for auditing purposes.",
+      "mandatory": true
+    },
+    "restore": {
+      "label": "Explain why this requirement is being restored",
+      "helpText": "You must include an explanation for auditing purposes.",
+      "mandatory": true
+    }
+  },
+  "categories": [
+    {
+      "code": "GRASSLAND",
+      "label": "Grassland",
+      "description": "Prescriptions and indicators of success for grassland actions and their supplements.",
+      "order": 1
+    },
+    {
+      "code": "SPECIES_RECOVERY",
+      "label": "Species recovery and management",
+      "description": "Prescriptions for species recovery and management supplements.",
+      "order": 2
+    },
+    {
+      "code": "FIELD_BOUNDARIES",
+      "label": "Field boundaries",
+      "description": "Eligibility conditions and specifications for boundary capital items.",
+      "order": 3
+    },
+    {
+      "code": "LIVESTOCK_MANAGEMENT",
+      "label": "Livestock management",
+      "description": "Eligibility conditions and specifications for livestock management capital items.",
+      "order": 4
+    },
+    {
+      "code": "PLANS_AND_EVIDENCE",
+      "label": "Plans and evidence",
+      "description": "Plans to submit and evidence to keep across the whole agreement.",
+      "order": 5
+    },
+    {
+      "code": "SPECIAL",
+      "label": "Special conditions",
+      "description": "Additional conditions agreed during assessment that apply to the whole agreement.",
+      "order": 6
+    }
+  ],
+  "templates": [
+    {
+      "code": "CGS22-P5056",
+      "referenceCode": "P5056",
+      "category": "GRASSLAND",
+      "title": "No fertilisers, manures or industrial by-products",
+      "order": 10,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS22"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Do not apply fertilisers or manures, digestate or any other industrial by product including paper waste."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "CGS22-P6127",
+      "referenceCode": "P6127",
+      "category": "GRASSLAND",
+      "title": "Indicator of success: priority habitat indicator species",
+      "order": 20,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS22"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": true,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "By year {{indicatorYear}}, at least {{frequentSpecies}} moderate/high value indicator species for Priority habitat feature {{habitatFeature}} must be frequent/in flower during May and June and {{occasionalSpecies}} high value indicator species for Priority habitat feature {{habitatFeature}} occasional (as defined in {{enhancementPlan}}). By year {{indicatorYear}}, cover of weed species (creeping thistle, spear thistle, docks, ragwort and nettles) must be less than {{weedCover}}%."
+        }
+      ],
+      "parameters": {
+        "habitatFeature": {
+          "type": "select",
+          "label": "Priority habitat feature",
+          "hint": "The habitat the indicator species are assessed against",
+          "required": true,
+          "defaultValue": null,
+          "options": [
+            {
+              "value": "LOWLAND_MEADOW",
+              "label": "Lowland meadow",
+              "text": "lowland meadow"
+            },
+            {
+              "value": "LOWLAND_ACID_GRASSLAND",
+              "label": "Lowland acid grassland",
+              "text": "lowland acid grassland"
+            },
+            {
+              "value": "LOWLAND_CALCAREOUS_GRASSLAND",
+              "label": "Lowland calcareous grassland",
+              "text": "lowland calcareous grassland"
+            },
+            {
+              "value": "UPLAND_HAY_MEADOW",
+              "label": "Upland hay meadow",
+              "text": "upland hay meadow"
+            },
+            {
+              "value": "OTHER",
+              "label": "Another priority habitat",
+              "text": "{{otherHabitatFeature}}",
+              "parameters": {
+                "otherHabitatFeature": {
+                  "type": "text",
+                  "label": "Priority habitat feature name",
+                  "hint": "For example, purple moor grass and rush pasture",
+                  "required": true,
+                  "maxLength": 120
+                }
+              }
+            }
+          ]
+        },
+        "indicatorYear": {
+          "type": "number",
+          "label": "Agreement year the indicators must be met by",
+          "required": true,
+          "defaultValue": 5,
+          "min": 1,
+          "max": 5,
+          "decimalPlaces": 0
+        },
+        "frequentSpecies": {
+          "type": "number",
+          "label": "Moderate/high value indicator species that must be frequent",
+          "required": true,
+          "defaultValue": 2,
+          "min": 1,
+          "max": 10,
+          "decimalPlaces": 0
+        },
+        "occasionalSpecies": {
+          "type": "number",
+          "label": "High value indicator species that must be occasional",
+          "required": true,
+          "defaultValue": 2,
+          "min": 1,
+          "max": 10,
+          "decimalPlaces": 0
+        },
+        "enhancementPlan": {
+          "type": "text",
+          "label": "Plan that defines the indicator species",
+          "hint": "For example, Hollowmere Meadow Enhancement Plan",
+          "required": true,
+          "defaultValue": "the meadow enhancement plan",
+          "maxLength": 120
+        },
+        "weedCover": {
+          "type": "number",
+          "label": "Maximum weed cover",
+          "unit": "%",
+          "required": true,
+          "defaultValue": 5,
+          "min": 1,
+          "max": 50,
+          "decimalPlaces": 0
+        }
+      }
+    },
+    {
+      "code": "CGS22-P6092",
+      "referenceCode": "P6092",
+      "category": "GRASSLAND",
+      "title": "Only plough, cultivate or re-seed under an agreed plan",
+      "order": 30,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS22"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Only plough, cultivate or re-seed as part of an agreed sward creation or enhancement plan."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "CGS22-P6146",
+      "referenceCode": "P6146",
+      "category": "GRASSLAND",
+      "title": "Manage the sward height",
+      "order": 40,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS22"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": true,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "From establishment onwards, manage by {{managementMethod}} so that there is a sward height of {{minSwardHeight}}cm-{{maxSwardHeight}}cm between mid-July and November."
+        }
+      ],
+      "parameters": {
+        "managementMethod": {
+          "type": "select",
+          "label": "How the sward is managed",
+          "required": true,
+          "defaultValue": null,
+          "options": [
+            {
+              "value": "GRAZING_AND_CUTTING",
+              "label": "Grazing and/or cutting for hay",
+              "text": "grazing with sheep/cattle/hardy ponies and/or cutting for hay/haylage"
+            },
+            {
+              "value": "GRAZING",
+              "label": "Grazing only",
+              "text": "grazing with sheep/cattle/hardy ponies"
+            }
+          ]
+        },
+        "minSwardHeight": {
+          "type": "number",
+          "label": "Minimum sward height",
+          "unit": "cm",
+          "required": true,
+          "defaultValue": 2,
+          "min": 1,
+          "max": 30,
+          "decimalPlaces": 0
+        },
+        "maxSwardHeight": {
+          "type": "number",
+          "label": "Maximum sward height",
+          "unit": "cm",
+          "required": true,
+          "defaultValue": 10,
+          "min": 2,
+          "max": 50,
+          "decimalPlaces": 0
+        }
+      }
+    },
+    {
+      "code": "CGS22-P6013",
+      "referenceCode": "P6013",
+      "category": "GRASSLAND",
+      "title": "Topping dates",
+      "order": 50,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS22"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": true,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Only top between {{toppingFrom}} and {{toppingTo}}."
+        }
+      ],
+      "parameters": {
+        "toppingFrom": {
+          "type": "dayMonth",
+          "label": "Topping allowed from",
+          "required": true,
+          "defaultValue": {
+            "day": 1,
+            "month": 8
+          }
+        },
+        "toppingTo": {
+          "type": "dayMonth",
+          "label": "Topping allowed until",
+          "required": true,
+          "defaultValue": {
+            "day": 30,
+            "month": 9
+          }
+        }
+      }
+    },
+    {
+      "code": "CGS22-P6112",
+      "referenceCode": "P6112",
+      "category": "GRASSLAND",
+      "title": "Cut and remove hay or haylage",
+      "order": 60,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS22"]
+        },
+        "deduplicateByCode": false
+      },
+      "condition": "jsonata:($parcel := subject.parcel; $count(agreement.actions[code = 'CGS24' and parcel = $parcel]) > 0)",
+      "mandatory": false,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": true,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Cut and remove hay/haylage every year. Do not cut/top before {{earliestCut}}. Leave at least {{uncutPercent}}% uncut. This need not be the same {{uncutPercent}}% each year. All cuttings must be removed. Exclude livestock for a minimum of {{exclusionWeeks}} weeks before cutting and/or by {{exclusionDate}} at the latest. In years when hay is taken, graze the aftermath."
+        }
+      ],
+      "parameters": {
+        "earliestCut": {
+          "type": "dayMonth",
+          "label": "Earliest cutting or topping date",
+          "required": true,
+          "defaultValue": {
+            "day": 15,
+            "month": 7
+          }
+        },
+        "uncutPercent": {
+          "type": "number",
+          "label": "Area left uncut",
+          "unit": "%",
+          "required": true,
+          "defaultValue": 10,
+          "min": 5,
+          "max": 50,
+          "decimalPlaces": 0
+        },
+        "exclusionWeeks": {
+          "type": "number",
+          "label": "Weeks livestock are excluded before cutting",
+          "unit": "weeks",
+          "required": true,
+          "defaultValue": 8,
+          "min": 1,
+          "max": 20,
+          "decimalPlaces": 0
+        },
+        "exclusionDate": {
+          "type": "dayMonth",
+          "label": "Latest date livestock are excluded",
+          "required": true,
+          "defaultValue": {
+            "day": 15,
+            "month": 5
+          }
+        }
+      }
+    },
+    {
+      "code": "CGS22-P6117",
+      "referenceCode": "P6117",
+      "category": "GRASSLAND",
+      "title": "Avoid disturbing birds",
+      "order": 70,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS22"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": false,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": true,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Only carry out mechanical operations or allow other activities that may cause significant disturbance to breeding and/or non-breeding birds between {{operationsFrom}} and {{operationsTo}}.{{exemptOperation}}"
+        }
+      ],
+      "parameters": {
+        "operationsFrom": {
+          "type": "dayMonth",
+          "label": "Operations allowed from",
+          "required": true,
+          "defaultValue": {
+            "day": 1,
+            "month": 7
+          }
+        },
+        "operationsTo": {
+          "type": "dayMonth",
+          "label": "Operations allowed until",
+          "required": true,
+          "defaultValue": {
+            "day": 31,
+            "month": 10
+          }
+        },
+        "exemptOperation": {
+          "type": "text",
+          "label": "Operation this does not apply to (optional)",
+          "hint": "Leave blank if every operation is restricted",
+          "required": false,
+          "defaultValue": "ditch maintenance",
+          "prefix": " This does not apply to ",
+          "suffix": ".",
+          "maxLength": 120
+        }
+      }
+    },
+    {
+      "code": "CGS22-P520",
+      "referenceCode": "P520",
+      "category": "GRASSLAND",
+      "title": "Supplementary feeding",
+      "order": 80,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS22"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": true,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Do not supplementary feed except: {{feedingException}}."
+        }
+      ],
+      "parameters": {
+        "feedingException": {
+          "type": "select",
+          "label": "Where supplementary feeding is allowed",
+          "required": true,
+          "defaultValue": "GATEWAYS",
+          "options": [
+            {
+              "value": "GATEWAYS",
+              "label": "Gateways or by stone walls",
+              "text": "scattering of hay/haylage on areas such as gateways or by stone walls"
+            },
+            {
+              "value": "PARCEL_EDGE",
+              "label": "Edge of the parcel",
+              "text": "scattering of hay/haylage on areas such as the edge of the parcel"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "code": "CGS22-P6002",
+      "referenceCode": "P6002",
+      "category": "GRASSLAND",
+      "title": "Pesticides",
+      "order": 90,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS22"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": true,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Do not use pesticides, except for herbicides to spot-treat for the control of {{controlledWeeds}}."
+        }
+      ],
+      "parameters": {
+        "controlledWeeds": {
+          "type": "multiselect",
+          "label": "Weeds that can be spot-treated",
+          "required": true,
+          "minSelected": 1,
+          "separator": ", ",
+          "lastSeparator": ", ",
+          "defaultValue": ["INJURIOUS", "INVASIVE", "NETTLES", "RUSHES"],
+          "options": [
+            {
+              "value": "INJURIOUS",
+              "label": "Injurious weeds",
+              "text": "injurious weeds"
+            },
+            {
+              "value": "INVASIVE",
+              "label": "Invasive non-natives",
+              "text": "invasive non-natives"
+            },
+            {
+              "value": "NETTLES",
+              "label": "Nettles",
+              "text": "nettles"
+            },
+            {
+              "value": "RUSHES",
+              "label": "Rushes and soft rush",
+              "text": "rushes and soft rush"
+            },
+            {
+              "value": "BRACKEN",
+              "label": "Bracken",
+              "text": "bracken"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "code": "CGS22-P138",
+      "referenceCode": "P138",
+      "category": "GRASSLAND",
+      "title": "Retain well-established scrub",
+      "description": "Use where the parcel has well-established scrub that should be kept.",
+      "order": 100,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS22"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": false,
+      "includedByDefault": false,
+      "allowMultiple": false,
+      "editable": true,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Retain the full extent of well-established scrub over at least {{minScrub}}% and a maximum of {{maxScrub}}% of the parcel area. It must be retained as discrete small patches, lines and occasional individual bushes scattered across the site."
+        }
+      ],
+      "parameters": {
+        "minScrub": {
+          "type": "number",
+          "label": "Minimum scrub cover",
+          "unit": "%",
+          "required": true,
+          "defaultValue": 5,
+          "min": 0,
+          "max": 50,
+          "decimalPlaces": 0
+        },
+        "maxScrub": {
+          "type": "number",
+          "label": "Maximum scrub cover",
+          "unit": "%",
+          "required": true,
+          "defaultValue": 20,
+          "min": 1,
+          "max": 50,
+          "decimalPlaces": 0
+        }
+      }
+    },
+    {
+      "code": "CGS22-P31",
+      "referenceCode": "P31",
+      "category": "GRASSLAND",
+      "title": "Protect historic features from harrowing and rolling",
+      "order": 110,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS22"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Do not harrow or roll on historic or archaeological features."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "CGS22-P6060",
+      "referenceCode": "P6060",
+      "category": "GRASSLAND",
+      "title": "Prevent scrub or bracken on historic features",
+      "order": 120,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS22"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": false,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Do not allow additional scrub or bracken to encroach on any historic or archaeological feature."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "CGS22-P6121",
+      "referenceCode": "P6121",
+      "category": "GRASSLAND",
+      "title": "Cut bracken by hand on historic features",
+      "order": 130,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS22"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Cut bracken by hand on historic and archaeological features."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "CGS22-P438",
+      "referenceCode": "P438",
+      "category": "GRASSLAND",
+      "title": "No ditch work in the breeding season",
+      "order": 140,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS22"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": true,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Do not work on ditches/surface water features between {{ditchWorkFrom}} and {{ditchWorkTo}}."
+        }
+      ],
+      "parameters": {
+        "ditchWorkFrom": {
+          "type": "dayMonth",
+          "label": "No ditch work from",
+          "required": true,
+          "defaultValue": {
+            "day": 1,
+            "month": 4
+          }
+        },
+        "ditchWorkTo": {
+          "type": "dayMonth",
+          "label": "No ditch work until",
+          "required": true,
+          "defaultValue": {
+            "day": 31,
+            "month": 8
+          }
+        }
+      }
+    },
+    {
+      "code": "CGS22-P6150",
+      "referenceCode": "P6150",
+      "category": "GRASSLAND",
+      "title": "Restore the hydrology",
+      "order": 150,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS22"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Take action to restore the appropriate hydrology by preventing drainage associated with field drains, trackways and other infrastructure, and other activities, such as the use of vehicles, burning and cutting. Agree all other drainage works including modification to existing drainage in writing before undertaking any works."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "CGS24-P6114",
+      "referenceCode": "P6114",
+      "category": "GRASSLAND",
+      "title": "Late hay cut",
+      "order": 210,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS24"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": true,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Cut and remove hay every year. Do not cut/top before {{earliestCut}}. Leave at least {{uncutPercent}}% uncut. This need not be the same {{uncutPercent}}% each year. All cuttings must be removed. Exclude livestock for a minimum of {{exclusionWeeks}} weeks before cutting and/or by {{exclusionDate}} at the latest. In years when hay is taken, graze the aftermath or take a second cut if grazing is not possible."
+        }
+      ],
+      "parameters": {
+        "earliestCut": {
+          "type": "dayMonth",
+          "label": "Earliest cutting or topping date",
+          "required": true,
+          "defaultValue": {
+            "day": 15,
+            "month": 7
+          }
+        },
+        "uncutPercent": {
+          "type": "number",
+          "label": "Area left uncut",
+          "unit": "%",
+          "required": true,
+          "defaultValue": 5,
+          "min": 5,
+          "max": 50,
+          "decimalPlaces": 0
+        },
+        "exclusionWeeks": {
+          "type": "number",
+          "label": "Weeks livestock are excluded before cutting",
+          "unit": "weeks",
+          "required": true,
+          "defaultValue": 8,
+          "min": 1,
+          "max": 20,
+          "decimalPlaces": 0
+        },
+        "exclusionDate": {
+          "type": "dayMonth",
+          "label": "Latest date livestock are excluded",
+          "required": true,
+          "defaultValue": {
+            "day": 15,
+            "month": 5
+          }
+        }
+      }
+    },
+    {
+      "code": "CGS24-P5065",
+      "referenceCode": "P5065",
+      "category": "GRASSLAND",
+      "title": "Make field-dried hay",
+      "order": 220,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS24"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": true,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "You must commit to making field dried hay by turning at least once and wilting for at least {{wiltingHours}} hours."
+        }
+      ],
+      "parameters": {
+        "wiltingHours": {
+          "type": "number",
+          "label": "Minimum wilting time",
+          "unit": "hours",
+          "required": true,
+          "defaultValue": 48,
+          "min": 12,
+          "max": 168,
+          "decimalPlaces": 0
+        }
+      }
+    },
+    {
+      "code": "CGS26-P6117",
+      "referenceCode": "P6117",
+      "category": "GRASSLAND",
+      "title": "Avoid disturbing birds",
+      "order": 310,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS26"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": true,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Only carry out mechanical operations or allow other activities that may cause significant disturbance to breeding and/or non-breeding birds between {{operationsFrom}} and {{operationsTo}}."
+        }
+      ],
+      "parameters": {
+        "operationsFrom": {
+          "type": "dayMonth",
+          "label": "Operations allowed from",
+          "required": true,
+          "defaultValue": {
+            "day": 1,
+            "month": 7
+          }
+        },
+        "operationsTo": {
+          "type": "dayMonth",
+          "label": "Operations allowed until",
+          "required": true,
+          "defaultValue": {
+            "day": 31,
+            "month": 10
+          }
+        }
+      }
+    },
+    {
+      "code": "CGS26-P520",
+      "referenceCode": "P520",
+      "category": "GRASSLAND",
+      "title": "Supplementary feeding",
+      "order": 320,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS26"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": true,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Do not supplementary feed except: {{feedingException}}."
+        }
+      ],
+      "parameters": {
+        "feedingException": {
+          "type": "select",
+          "label": "Where supplementary feeding is allowed",
+          "required": true,
+          "defaultValue": "PARCEL_EDGE",
+          "options": [
+            {
+              "value": "GATEWAYS",
+              "label": "Gateways or by stone walls",
+              "text": "scattering of hay/haylage on areas such as gateways or by stone walls"
+            },
+            {
+              "value": "PARCEL_EDGE",
+              "label": "Edge of the parcel",
+              "text": "scattering of hay/haylage on areas such as the edge of the parcel"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "code": "CGS26-P673",
+      "referenceCode": "P673",
+      "category": "GRASSLAND",
+      "title": "Agree drainage works",
+      "order": 330,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS26"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Agree all drainage works, including modification to existing drainage, in writing with Natural England before undertaking any works."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "CGS26-P2",
+      "referenceCode": "P2",
+      "category": "GRASSLAND",
+      "title": "No fertilisers or manures",
+      "order": 340,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS26"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Do not apply any fertilisers or manures."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "CGS26-P6002",
+      "referenceCode": "P6002",
+      "category": "GRASSLAND",
+      "title": "Pesticides",
+      "order": 350,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS26"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Do not use pesticides, except for herbicides to spot-treat or weed-wipe for the control of injurious weeds. Weed-wiping is preferable to spot spraying in these field parcels."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "CGS26-P30",
+      "referenceCode": "P30",
+      "category": "GRASSLAND",
+      "title": "No ploughing, cultivation or re-seeding",
+      "order": 360,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS26"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Do not plough, cultivate or re-seed."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "CGS26-P31",
+      "referenceCode": "P31",
+      "category": "GRASSLAND",
+      "title": "Protect historic features from rolling",
+      "order": 370,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS26"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Do not roll on historic or archaeological features."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "CGS26-P135",
+      "referenceCode": "P135",
+      "category": "GRASSLAND",
+      "title": "Topping dates",
+      "order": 380,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS26"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": true,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Only top between {{toppingFrom}} and {{toppingTo}}."
+        }
+      ],
+      "parameters": {
+        "toppingFrom": {
+          "type": "dayMonth",
+          "label": "Topping allowed from",
+          "required": true,
+          "defaultValue": {
+            "day": 1,
+            "month": 8
+          }
+        },
+        "toppingTo": {
+          "type": "dayMonth",
+          "label": "Topping allowed until",
+          "required": true,
+          "defaultValue": {
+            "day": 30,
+            "month": 9
+          }
+        }
+      }
+    },
+    {
+      "code": "CGS26-P6014",
+      "referenceCode": "P6014",
+      "category": "GRASSLAND",
+      "title": "Control dense rush",
+      "order": 390,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS26"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": true,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Control dense soft and hard rush so that stands do not cover more than {{rushCover}}% of the parcel area. Manage by grazing/cutting. Do not cut if ground nesting birds are present – this is typically between March and July. Cut no more than a third of the area of rushes in each field. Do not cut rushes in wet flushes."
+        }
+      ],
+      "parameters": {
+        "rushCover": {
+          "type": "number",
+          "label": "Maximum rush cover",
+          "unit": "%",
+          "required": true,
+          "defaultValue": 20,
+          "min": 5,
+          "max": 50,
+          "decimalPlaces": 0
+        }
+      }
+    },
+    {
+      "code": "CGS26-P138",
+      "referenceCode": "P138",
+      "category": "GRASSLAND",
+      "title": "Retain well-established scrub",
+      "order": 395,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS26"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": true,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Retain the full extent of well-established scrub over at least {{minScrub}}% and a maximum of {{maxScrub}}% of the parcel area. It must be retained as discrete small patches, lines and occasional individual bushes scattered across the site."
+        }
+      ],
+      "parameters": {
+        "minScrub": {
+          "type": "number",
+          "label": "Minimum scrub cover",
+          "unit": "%",
+          "required": true,
+          "defaultValue": 5,
+          "min": 0,
+          "max": 50,
+          "decimalPlaces": 0
+        },
+        "maxScrub": {
+          "type": "number",
+          "label": "Maximum scrub cover",
+          "unit": "%",
+          "required": true,
+          "defaultValue": 10,
+          "min": 1,
+          "max": 50,
+          "decimalPlaces": 0
+        }
+      }
+    },
+    {
+      "code": "CGS26-P299",
+      "referenceCode": "P299",
+      "category": "GRASSLAND",
+      "title": "Prevent scrub on historic features",
+      "order": 400,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS26"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Prevent additional scrub encroachment on historic or archaeological features."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "CGS26-P6182",
+      "referenceCode": "P6182",
+      "category": "GRASSLAND",
+      "title": "Manage by grazing",
+      "order": 410,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS26"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Manage by grazing. Remove any cuttings."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "CGS26-P6183",
+      "referenceCode": "P6183",
+      "category": "GRASSLAND",
+      "title": "Keep a range of sward heights",
+      "order": 420,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS26"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": true,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Maintain a sward with a range of heights during the growing season so that at least {{shortSwardPercent}} per cent of the sward is less than {{swardHeight}} cm and at least {{tallSwardPercent}} per cent is more than {{swardHeight}} cm. You do not need to maintain this height variation when the field is closed up for a cut of hay or silage."
+        }
+      ],
+      "parameters": {
+        "shortSwardPercent": {
+          "type": "number",
+          "label": "Sward below the height",
+          "unit": "%",
+          "required": true,
+          "defaultValue": 20,
+          "min": 5,
+          "max": 50,
+          "decimalPlaces": 0
+        },
+        "tallSwardPercent": {
+          "type": "number",
+          "label": "Sward above the height",
+          "unit": "%",
+          "required": true,
+          "defaultValue": 20,
+          "min": 5,
+          "max": 50,
+          "decimalPlaces": 0
+        },
+        "swardHeight": {
+          "type": "number",
+          "label": "Sward height",
+          "unit": "cm",
+          "required": true,
+          "defaultValue": 7,
+          "min": 2,
+          "max": 30,
+          "decimalPlaces": 0
+        }
+      }
+    },
+    {
+      "code": "CGS26-P6184",
+      "referenceCode": "P6184",
+      "category": "GRASSLAND",
+      "title": "Prevent the spread of bracken",
+      "order": 430,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS26"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": true,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Prevent the spread of bracken. Do not cut bracken between {{noCutFrom}} and {{noCutTo}}."
+        }
+      ],
+      "parameters": {
+        "noCutFrom": {
+          "type": "dayMonth",
+          "label": "No bracken cutting from",
+          "required": true,
+          "defaultValue": {
+            "day": 15,
+            "month": 3
+          }
+        },
+        "noCutTo": {
+          "type": "dayMonth",
+          "label": "No bracken cutting until",
+          "required": true,
+          "defaultValue": {
+            "day": 15,
+            "month": 7
+          }
+        }
+      }
+    },
+    {
+      "code": "CGS26-P6186",
+      "referenceCode": "P6186",
+      "category": "GRASSLAND",
+      "title": "Limit bare ground",
+      "order": 440,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CGS26"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": true,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Cover of small, well distributed areas of bare ground must not exceed {{bareGround}}%, and must not be located on historic or archaeological features."
+        }
+      ],
+      "parameters": {
+        "bareGround": {
+          "type": "number",
+          "label": "Maximum bare ground",
+          "unit": "%",
+          "required": true,
+          "defaultValue": 5,
+          "min": 1,
+          "max": 20,
+          "decimalPlaces": 0
+        }
+      }
+    },
+    {
+      "code": "CSP17-P6141",
+      "referenceCode": "P6141",
+      "category": "SPECIES_RECOVERY",
+      "title": "Graze to the stocking calendar",
+      "order": 10,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CSP17"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Only graze in accordance with the stocking calendar which includes minimum and maximum stocking rates by animal type by month."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "CSP17-P6159",
+      "referenceCode": "P6159",
+      "category": "SPECIES_RECOVERY",
+      "title": "Keep a monthly stock record",
+      "order": 20,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CSP17"]
+        },
+        "deduplicateByCode": true
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": true,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Keep a monthly record of stock numbers grazing on parcels under this supplement. The record must include the number of animals by species {{recordedSpecies}} and the number of grazing days by each species. You must make this record available on request."
+        }
+      ],
+      "parameters": {
+        "recordedSpecies": {
+          "type": "multiselect",
+          "label": "Grazing species to record",
+          "required": true,
+          "minSelected": 1,
+          "separator": "/",
+          "lastSeparator": "/",
+          "defaultValue": ["CATTLE"],
+          "options": [
+            {
+              "value": "CATTLE",
+              "label": "Cattle",
+              "text": "cattle"
+            },
+            {
+              "value": "SHEEP",
+              "label": "Sheep",
+              "text": "sheep"
+            },
+            {
+              "value": "PONIES",
+              "label": "Ponies",
+              "text": "ponies"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "code": "CSP6-P593",
+      "referenceCode": "P593",
+      "category": "GRASSLAND",
+      "title": "Graze to the stocking calendar",
+      "order": 510,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CSP6"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Only graze parcels under this supplement in accordance with the stocking calendar which includes minimum and maximum stocking rates by grazing animal type by month."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "CSP6-P705",
+      "referenceCode": "P705",
+      "category": "GRASSLAND",
+      "title": "Keep a monthly stock record",
+      "order": 520,
+      "scope": {
+        "level": "action",
+        "match": {
+          "codes": ["CSP6"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": true,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Keep a monthly record of stock numbers grazing on parcels under this supplement. The record must include the number of animals by species {{recordedSpecies}} and the number of grazing days by each species. Make the record available on request."
+        }
+      ],
+      "parameters": {
+        "recordedSpecies": {
+          "type": "multiselect",
+          "label": "Grazing species to record",
+          "required": true,
+          "minSelected": 1,
+          "separator": "/",
+          "lastSeparator": "/",
+          "defaultValue": ["CATTLE", "SHEEP", "PONIES"],
+          "options": [
+            {
+              "value": "CATTLE",
+              "label": "Cattle",
+              "text": "cattle"
+            },
+            {
+              "value": "SHEEP",
+              "label": "Sheep",
+              "text": "sheep"
+            },
+            {
+              "value": "PONIES",
+              "label": "Ponies",
+              "text": "ponies"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "code": "BN12-E1",
+      "referenceCode": "E1",
+      "category": "FIELD_BOUNDARIES",
+      "title": "Eligible wall height",
+      "order": 10,
+      "scope": {
+        "level": "item",
+        "match": {
+          "codes": ["BN12"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Eligible walls require at least one third of the original height to be dismantled and rebuilt to complete restoration."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "BN12-E2",
+      "referenceCode": "E2",
+      "category": "FIELD_BOUNDARIES",
+      "title": "Walls this item cannot be used on",
+      "order": 20,
+      "scope": {
+        "level": "item",
+        "match": {
+          "codes": ["BN12"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": true,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "You cannot use this item on: stone walls that are being managed in a Higher Level Stewardship agreement under options EB11 or UB11 Stone wall protection and maintenance; on walls which are being maintained under Sustainable Farming Incentive action BND1 Maintain dry stone walls; on sections of walls that are being restored using BN16 Stone wall repair; if you have received funding in the last {{fundingYears}} years to maintain the stone wall."
+        }
+      ],
+      "parameters": {
+        "fundingYears": {
+          "type": "number",
+          "label": "Years since any previous wall funding",
+          "unit": "years",
+          "required": true,
+          "defaultValue": 7,
+          "min": 1,
+          "max": 20,
+          "decimalPlaces": 0
+        }
+      }
+    },
+    {
+      "code": "BN12-E3",
+      "referenceCode": "E3",
+      "category": "FIELD_BOUNDARIES",
+      "title": "Management control of both sides",
+      "order": 30,
+      "scope": {
+        "level": "item",
+        "match": {
+          "codes": ["BN12"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "This item can only be used where you have management control of both sides of the boundary."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "BN12-S1",
+      "referenceCode": "S1",
+      "category": "FIELD_BOUNDARIES",
+      "title": "Original height and local style",
+      "order": 40,
+      "scope": {
+        "level": "item",
+        "match": {
+          "codes": ["BN12"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Re-build walls to their original height in the local style. Establish the original style and height by reference to other stone walls in good condition nearby."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "BN12-S2",
+      "referenceCode": "S2",
+      "category": "FIELD_BOUNDARIES",
+      "title": "Dismantle by hand",
+      "order": 50,
+      "scope": {
+        "level": "item",
+        "match": {
+          "codes": ["BN12"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Dismantle the existing structure back to sound construction by hand. Do not disturb foundation stones unless necessary to create a firm base."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "BN12-S3",
+      "referenceCode": "S3",
+      "category": "FIELD_BOUNDARIES",
+      "title": "Filling between courses",
+      "order": 60,
+      "scope": {
+        "level": "item",
+        "match": {
+          "codes": ["BN12"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Add a filling of solid rocks with each course where it is part of the traditional construction. Do not use topsoil, earth, sand or fine gravel as filling between courses."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "BN12-S6",
+      "referenceCode": "S6",
+      "category": "FIELD_BOUNDARIES",
+      "title": "Even top line and batter",
+      "order": 70,
+      "scope": {
+        "level": "item",
+        "match": {
+          "codes": ["BN12"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Restore sections so there is an even top line, a consistent batter, and no bulges or depressions along the face of the wall."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "BN12-S7",
+      "referenceCode": "S7",
+      "category": "FIELD_BOUNDARIES",
+      "title": "Retain wall-side trees",
+      "order": 80,
+      "scope": {
+        "level": "item",
+        "match": {
+          "codes": ["BN12"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Retain all existing wall-side trees and saplings."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "BN12-S8",
+      "referenceCode": "S8",
+      "category": "FIELD_BOUNDARIES",
+      "title": "Stock-proof gaps for trees",
+      "order": 90,
+      "scope": {
+        "level": "item",
+        "match": {
+          "codes": ["BN12"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Make stock-proof any gaps left in the wall to allow for tree growth with wooden rails."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "BN12-S9",
+      "referenceCode": "S9",
+      "category": "FIELD_BOUNDARIES",
+      "title": "Re-build stone features",
+      "order": 100,
+      "scope": {
+        "level": "item",
+        "match": {
+          "codes": ["BN12"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Re-build stone features where any features existed prior to stone wall restoration."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "BN12-S10",
+      "referenceCode": "S10",
+      "category": "FIELD_BOUNDARIES",
+      "title": "Use original stone",
+      "order": 110,
+      "scope": {
+        "level": "item",
+        "match": {
+          "codes": ["BN12"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Use original stone where it is available. Do not take stone from other walls, banks or buildings on the holding."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "BN12-S11",
+      "referenceCode": "S11",
+      "category": "FIELD_BOUNDARIES",
+      "title": "Matching imported stone",
+      "order": 120,
+      "scope": {
+        "level": "item",
+        "match": {
+          "codes": ["BN12"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Ensure any imported stone matches the type, size and style traditional to the area. Use stone from the area around the fallen wall where possible."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "BN12-S12",
+      "referenceCode": "S12",
+      "category": "FIELD_BOUNDARIES",
+      "title": "Haul stone on firm ground",
+      "order": 130,
+      "scope": {
+        "level": "item",
+        "match": {
+          "codes": ["BN12"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Haul stone when ground conditions are firm enough to prevent damage to adjacent fields."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "BN12-S13",
+      "referenceCode": "S13",
+      "category": "FIELD_BOUNDARIES",
+      "title": "Protect valuable features",
+      "order": 140,
+      "scope": {
+        "level": "item",
+        "match": {
+          "codes": ["BN12"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Do not place stone on features of archaeological, historic or ecological value as identified in the Farm Environment Record, MAGIC or Historic Environment Farm Environmental Record (where applicable)."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "BN12-S14",
+      "referenceCode": "S14",
+      "category": "FIELD_BOUNDARIES",
+      "title": "Remove surplus materials",
+      "order": 150,
+      "scope": {
+        "level": "item",
+        "match": {
+          "codes": ["BN12"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "Remove surplus materials from the site on completion of the work and restore the adjacent ground."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "FG12-E1",
+      "referenceCode": "E1",
+      "category": "LIVESTOCK_MANAGEMENT",
+      "title": "When this item can be used",
+      "order": 10,
+      "scope": {
+        "level": "item",
+        "match": {
+          "codes": ["FG12"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "This item can only be used with an action in Sustainable Farming Incentive or Countryside Stewardship Higher Tier OR to replace an existing gate where it’s needed to control livestock on land in a management action OR with a boundary restoration capital item."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "FG12-E2",
+      "referenceCode": "E2",
+      "category": "LIVESTOCK_MANAGEMENT",
+      "title": "Gate posts and historic features",
+      "order": 20,
+      "scope": {
+        "level": "item",
+        "match": {
+          "codes": ["FG12"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "The gate posts must not be located on historic or archaeological features, except with written specialist approval."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "FG12-S1",
+      "referenceCode": "S1",
+      "category": "LIVESTOCK_MANAGEMENT",
+      "title": "Traditional timber style",
+      "order": 30,
+      "scope": {
+        "level": "item",
+        "match": {
+          "codes": ["FG12"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "For wooden field gates, construct the gate of timber in a style traditional to the local area."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "FG12-S2",
+      "referenceCode": "S2",
+      "category": "LIVESTOCK_MANAGEMENT",
+      "title": "Gate dimensions",
+      "order": 40,
+      "scope": {
+        "level": "item",
+        "match": {
+          "codes": ["FG12"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "For wooden field gates, construct the gate in the following style where there is no local style: Width of gate - up to 3 m or 3 m and over; Top rail - 100 mm x 75 mm or 125 mm x 75 mm for gates 3 m and over; tapered to - 75 mm x 75 mm; Under rails - 75 mm x 25 mm; Braces - 75 mm x 25 mm; Hanging stile - 100 mm x 75 mm or 125 mm x 75 mm for gates 3 m and over; Shutting stile - 75 mm x 75 mm."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "FG12-S3",
+      "referenceCode": "S3",
+      "category": "LIVESTOCK_MANAGEMENT",
+      "title": "Hang the gate independently",
+      "order": 50,
+      "scope": {
+        "level": "item",
+        "match": {
+          "codes": ["FG12"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "For wooden field gates, hang and clap the gate independently of an adjoining fence line. Do not use the hanging post as an end strainer."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "FG12-S4",
+      "referenceCode": "S4",
+      "category": "LIVESTOCK_MANAGEMENT",
+      "title": "Set the gate posts",
+      "order": 60,
+      "scope": {
+        "level": "item",
+        "match": {
+          "codes": ["FG12"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "For wooden field gates, set gate posts at least 900 mm into the ground and surround with concrete at least 450x450x600 mm deep OR Erect gate posts without concrete surrounds and set at least 1.1 m below the ground surface with the soil compacted around the posts in 150 mm layers."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "FG12-S7",
+      "referenceCode": "S7",
+      "category": "LIVESTOCK_MANAGEMENT",
+      "title": "Wings on both sides",
+      "order": 70,
+      "scope": {
+        "level": "item",
+        "match": {
+          "codes": ["FG12"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "For wooden wings for gates, install wings on both sides of the gate. Each wing must consist of at least three wooden rails fixed between two posts. Do not fix the rails to the hanging post of the gate."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "FG12-S8",
+      "referenceCode": "S8",
+      "category": "LIVESTOCK_MANAGEMENT",
+      "title": "Wing rail size",
+      "order": 80,
+      "scope": {
+        "level": "item",
+        "match": {
+          "codes": ["FG12"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "For wooden wings for gates, rails must be a minimum of 38 mm x 87 mm."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "FG12-S9",
+      "referenceCode": "S9",
+      "category": "LIVESTOCK_MANAGEMENT",
+      "title": "Wing post size",
+      "order": 90,
+      "scope": {
+        "level": "item",
+        "match": {
+          "codes": ["FG12"]
+        },
+        "deduplicateByCode": false
+      },
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "For wooden wings for gates, the posts must be a minimum of 100 mm diameter half round, at least 1.8 m long and sunk at least 0.7 m into the ground."
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "EVIDENCE-CAPITAL",
+      "category": "PLANS_AND_EVIDENCE",
+      "title": "Evidence for capital items",
+      "order": 10,
+      "scope": {
+        "level": "agreement"
+      },
+      "condition": "jsonata:$count(agreement.items) > 0",
+      "mandatory": true,
+      "includedByDefault": true,
+      "allowMultiple": false,
+      "editable": false,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "You must keep evidence showing what you have done to complete each capital item, including:"
+        },
+        {
+          "component": "unordered-list",
+          "items": [
+            {
+              "component": "text",
+              "text": "dated photographs of the work before it starts and after it is completed"
+            },
+            {
+              "component": "text",
+              "text": "invoices and receipts for the work and materials"
+            },
+            {
+              "component": "text",
+              "text": "any permits, consents or approvals the work needed"
+            }
+          ]
+        },
+        {
+          "component": "url",
+          "text": "Countryside Stewardship Higher Tier: capital items",
+          "href": "https://www.gov.uk/government/publications/countryside-stewardship-higher-tier-get-ready-to-apply/countryside-stewardship-higher-tier-new-capital-items"
+        }
+      ],
+      "parameters": {}
+    },
+    {
+      "code": "PLAN-SUBMISSION",
+      "category": "PLANS_AND_EVIDENCE",
+      "title": "Submit a management plan",
+      "description": "Use when the indicators of success depend on a management plan that Natural England has not yet approved.",
+      "order": 20,
+      "scope": {
+        "level": "agreement"
+      },
+      "mandatory": false,
+      "includedByDefault": false,
+      "allowMultiple": true,
+      "editable": true,
+      "components": [
+        {
+          "component": "paragraph",
+          "text": "You must submit {{planName}} to Natural England for approval by {{planDueDate}}."
+        }
+      ],
+      "parameters": {
+        "planName": {
+          "type": "text",
+          "label": "Plan",
+          "hint": "For example, the Hollowmere Meadow Enhancement Plan",
+          "required": true,
+          "maxLength": 120
+        },
+        "planDueDate": {
+          "type": "date",
+          "label": "Plan due by",
+          "hint": "For example, 31 3 2027",
+          "required": true,
+          "min": "2026-01-01",
+          "max": "2035-12-31"
+        }
+      }
+    },
+    {
+      "code": "SPECIAL_CONDITION",
+      "category": "SPECIAL",
+      "title": "Special condition",
+      "description": "Use for a condition that applies to the whole agreement and is not covered by any other requirement.",
+      "order": 10,
+      "scope": {
+        "level": "agreement"
+      },
+      "mandatory": false,
+      "includedByDefault": false,
+      "allowMultiple": true,
+      "editable": true,
+      "components": [
+        {
+          "component": "heading",
+          "level": 4,
+          "text": "{{conditionHeading}}"
+        },
+        {
+          "component": "paragraph",
+          "text": "{{conditionText}}"
+        }
+      ],
+      "parameters": {
+        "conditionHeading": {
+          "type": "text",
+          "label": "Condition heading",
+          "hint": "Short title summarising this special condition",
+          "required": true,
+          "maxLength": 120
+        },
+        "conditionText": {
+          "type": "textarea",
+          "label": "Condition wording",
+          "hint": "Write in plain English addressed to the agreement holder ('You must...')",
+          "required": true,
+          "minLength": 10,
+          "maxLength": 2000
+        }
+      }
+    }
+  ]
+}
