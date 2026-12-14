@@ -1,5 +1,11 @@
 # grants-config-example-grants
 
+## 3.32.0
+
+### Minor Changes
+
+- 41f202a: Add the draft-first example grant with requirements, which seeds tailorable agreement requirements into a draft agreement before it is offered. Every requirement change asks for a mandatory reason.
+
 ## 3.31.2
 
 ### Patch Changes
