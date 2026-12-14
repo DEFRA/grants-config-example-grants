@@ -1,0 +1,751 @@
+{
+  "code": "example-grant-with-requirements",
+  "requiredRoles": {
+    "allOf": ["ROLE_EGR"],
+    "anyOf": []
+  },
+  "definitions": {
+    "agreementsService": {
+      "internalUrl": "https://fg-cw-frontend.%ENVIRONMENT%.cdp-int.defra.cloud/cases/{caseId}/agreement/{agreementRef}"
+    },
+    "grantsPlatformAdmin": {
+      "requirementsUrl": "https://fg-grants-platform-admin.%ENVIRONMENT%.cdp-int.defra.cloud/grant-ops/grants/{workflowCode}/applications/{caseRef}/requirements"
+    }
+  },
+  "endpoints": [],
+  "externalActions": [],
+  "pages": {
+    "cases": {
+      "details": {
+        "banner": {
+          "title": {
+            "text": "$.payload.answers.applicant.business.name",
+            "type": "string"
+          },
+          "summary": {
+            "reference": {
+              "label": "Reference",
+              "text": "$.caseRef",
+              "type": "string"
+            },
+            "status": {
+              "label": "Status",
+              "text": "$.currentStatusName",
+              "type": "string"
+            },
+            "dateReceived": {
+              "label": "Date Received",
+              "text": "$.createdAt",
+              "type": "date",
+              "format": "formatDate"
+            }
+          }
+        },
+        "tabs": {
+          "case-details": {
+            "link": {
+              "id": "case-details",
+              "href": {
+                "urlTemplate": "/cases/{caseId}/case-details",
+                "params": {
+                  "caseId": "$._id"
+                }
+              },
+              "text": "Application",
+              "index": 1
+            },
+            "content": [
+              {
+                "component": "heading",
+                "text": "Application",
+                "level": 2,
+                "classes": "govuk-!-margin-top-6 govuk-!-margin-bottom-1"
+              },
+              {
+                "component": "summary-list",
+                "rows": [
+                  {
+                    "label": "Business name",
+                    "text": "$.payload.answers.applicant.business.name"
+                  },
+                  {
+                    "label": "Applicant",
+                    "text": "jsonata:$.payload.answers.applicant.customer.name.first & ' ' & $.payload.answers.applicant.customer.name.last"
+                  },
+                  {
+                    "label": "Address",
+                    "text": "jsonata:$join([$.payload.answers.applicant.business.address.line1, $.payload.answers.applicant.business.address.line2, $.payload.answers.applicant.business.address.city, $.payload.answers.applicant.business.address.postalCode][$ != null and $ != ''], ', ')"
+                  },
+                  {
+                    "label": "Application submitted",
+                    "text": "$.payload.submittedAt",
+                    "format": "formatDate"
+                  }
+                ]
+              },
+              {
+                "component": "heading",
+                "text": "Land parcels",
+                "level": 3
+              },
+              {
+                "component": "table",
+                "rowsRef": "$.payload.answers.parcels[*]",
+                "head": [
+                  {
+                    "component": "text",
+                    "text": "Sheet"
+                  },
+                  {
+                    "component": "text",
+                    "text": "Parcel"
+                  },
+                  {
+                    "component": "text",
+                    "text": "Area (ha)"
+                  }
+                ],
+                "rows": [
+                  {
+                    "text": "@.sheetId"
+                  },
+                  {
+                    "text": "@.parcelId"
+                  },
+                  {
+                    "text": "@.area"
+                  }
+                ]
+              },
+              {
+                "component": "heading",
+                "text": "Actions",
+                "level": 3
+              },
+              {
+                "component": "table",
+                "rowsRef": "$.payload.answers.actions[*]",
+                "head": [
+                  {
+                    "component": "text",
+                    "text": "Code"
+                  },
+                  {
+                    "component": "text",
+                    "text": "Sheet"
+                  },
+                  {
+                    "component": "text",
+                    "text": "Parcel"
+                  },
+                  {
+                    "component": "text",
+                    "text": "Quantity (ha)"
+                  }
+                ],
+                "rows": [
+                  {
+                    "text": "@.code"
+                  },
+                  {
+                    "text": "@.sheetId"
+                  },
+                  {
+                    "text": "@.parcelId"
+                  },
+                  {
+                    "text": "@.quantity"
+                  }
+                ]
+              },
+              {
+                "component": "heading",
+                "text": "Capital items",
+                "level": 3
+              },
+              {
+                "component": "table",
+                "rowsRef": "$.payload.answers.capitalItems[*]",
+                "head": [
+                  {
+                    "component": "text",
+                    "text": "Code"
+                  },
+                  {
+                    "component": "text",
+                    "text": "Sheet"
+                  },
+                  {
+                    "component": "text",
+                    "text": "Parcel"
+                  },
+                  {
+                    "component": "text",
+                    "text": "Quantity"
+                  }
+                ],
+                "rows": [
+                  {
+                    "text": "@.code"
+                  },
+                  {
+                    "text": "@.sheetId"
+                  },
+                  {
+                    "text": "@.parcelId"
+                  },
+                  {
+                    "text": "@.quantity"
+                  }
+                ]
+              }
+            ]
+          },
+          "agreements": {
+            "link": {
+              "id": "agreements",
+              "href": {
+                "urlTemplate": "/cases/{caseId}/agreements",
+                "params": {
+                  "caseId": "$._id"
+                }
+              },
+              "text": "Agreements",
+              "index": 2
+            },
+            "renderIf": "$.supplementaryData.agreements[0]",
+            "content": [
+              {
+                "id": "title",
+                "component": "heading",
+                "text": "Funding agreement",
+                "level": 2,
+                "classes": "govuk-!-margin-top-6"
+              },
+              {
+                "component": "summary-list",
+                "rows": [
+                  {
+                    "label": "Agreement status",
+                    "text": [
+                      {
+                        "component": "status",
+                        "text": "jsonata:$sort($.supplementaryData.agreements, function($l, $r) { $l.createdAt < $r.createdAt })[0].agreementStatus",
+                        "themeMap": {
+                          "DRAFT": "INFO",
+                          "OFFERED": "NOTICE",
+                          "ACCEPTED": "SUCCESS",
+                          "WITHDRAWN": "WARN",
+                          "CANCELLED": "WARN"
+                        },
+                        "labelsMap": {
+                          "DRAFT": "Draft",
+                          "OFFERED": "Offered",
+                          "ACCEPTED": "Accepted",
+                          "WITHDRAWN": "Withdrawn",
+                          "CANCELLED": "Cancelled"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Reference",
+                    "text": "jsonata:$sort($.supplementaryData.agreements, function($l, $r) { $l.createdAt < $r.createdAt })[0].agreementRef"
+                  },
+                  {
+                    "label": "Date created",
+                    "text": "jsonata:$sort($.supplementaryData.agreements, function($l, $r) { $l.createdAt < $r.createdAt })[0].createdAt",
+                    "format": "formatDate"
+                  },
+                  {
+                    "label": "View",
+                    "text": [
+                      {
+                        "component": "url",
+                        "text": "View agreement",
+                        "href": {
+                          "urlTemplate": "$.definitions.agreementsService.internalUrl",
+                          "params": {
+                            "caseId": "$._id",
+                            "agreementRef": "jsonata:$sort($.supplementaryData.agreements, function($l, $r) { $l.createdAt < $r.createdAt })[0].agreementRef"
+                          }
+                        },
+                        "target": "_blank",
+                        "rel": "noopener"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "phases": [
+    {
+      "code": "PRE_AWARD",
+      "name": "Pre-award",
+      "stages": [
+        {
+          "code": "REVIEW_APPLICATION",
+          "name": "Review application",
+          "description": "Review the application and prepare the draft agreement",
+          "taskGroups": [],
+          "statuses": [
+            {
+              "code": "APPLICATION_RECEIVED",
+              "name": "Application received",
+              "theme": "NEUTRAL",
+              "description": "Application received and pending review",
+              "interactive": false,
+              "transitions": [
+                {
+                  "targetPosition": "PRE_AWARD:REVIEW_APPLICATION:DRAFT_AGREEMENT_GENERATING",
+                  "checkTasks": false,
+                  "action": {
+                    "code": "START_REVIEW",
+                    "name": "Start review",
+                    "checkTasks": false,
+                    "comment": null
+                  }
+                }
+              ]
+            },
+            {
+              "code": "DRAFT_AGREEMENT_GENERATING",
+              "name": "Draft agreement generating",
+              "theme": "INFO",
+              "description": "The draft agreement and its requirements are being generated",
+              "interactive": false,
+              "closes": false,
+              "transitions": [
+                {
+                  "targetPosition": "PRE_AWARD:TAILOR_AGREEMENT:REQUIREMENTS_REVIEW",
+                  "checkTasks": false,
+                  "action": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "TAILOR_AGREEMENT",
+          "name": "Tailor agreement",
+          "description": "Specialists tailor the draft agreement requirements and a lead approves the offer",
+          "taskGroups": [
+            {
+              "code": "TAILOR_REQUIREMENTS_TASKS",
+              "name": "Tailor requirements",
+              "description": "Specialist tasks to tailor the draft agreement requirements",
+              "tasks": [
+                {
+                  "code": "TAILOR_ACTIVITY_REQUIREMENTS",
+                  "name": "Tailor activity requirements",
+                  "mandatory": true,
+                  "description": [
+                    {
+                      "component": "heading",
+                      "text": "Tailor activity requirements",
+                      "level": 2
+                    },
+                    {
+                      "component": "ordered-list",
+                      "items": [
+                        {
+                          "component": "url",
+                          "text": "Open the agreement requirements in Grants Platform admin (opens in new tab)",
+                          "href": {
+                            "urlTemplate": "$.definitions.grantsPlatformAdmin.requirementsUrl",
+                            "params": {
+                              "workflowCode": "$.workflowCode",
+                              "caseRef": "$.caseRef"
+                            }
+                          },
+                          "target": "_blank",
+                          "rel": "noopener"
+                        },
+                        {
+                          "component": "text",
+                          "text": "Complete or tailor every activity requirement, and add any optional requirements the activities need"
+                        },
+                        {
+                          "component": "text",
+                          "text": "Come back to this page and confirm the activity requirements are ready for review"
+                        }
+                      ]
+                    }
+                  ],
+                  "valueOptions": [
+                    {
+                      "code": "COMPLETE",
+                      "name": "Complete",
+                      "theme": "SUCCESS",
+                      "altName": "Requirements ready for review",
+                      "completes": true
+                    },
+                    {
+                      "code": "CANNOT_COMPLETE",
+                      "name": "Cannot complete",
+                      "theme": "ERROR",
+                      "altName": "Cannot complete",
+                      "completes": false,
+                      "comment": {
+                        "label": "Why can the requirements not be completed?",
+                        "mandatory": true
+                      }
+                    }
+                  ],
+                  "requiredRoles": {
+                    "allOf": ["ROLE_EGR", "ROLE_EGR_ACTIVITY_SPECIALIST"],
+                    "anyOf": []
+                  }
+                },
+                {
+                  "code": "TAILOR_OUTCOMES",
+                  "name": "Tailor expected outcomes",
+                  "mandatory": true,
+                  "description": [
+                    {
+                      "component": "heading",
+                      "text": "Tailor expected outcomes",
+                      "level": 2
+                    },
+                    {
+                      "component": "ordered-list",
+                      "items": [
+                        {
+                          "component": "url",
+                          "text": "Open the agreement requirements in Grants Platform admin (opens in new tab)",
+                          "href": {
+                            "urlTemplate": "$.definitions.grantsPlatformAdmin.requirementsUrl",
+                            "params": {
+                              "workflowCode": "$.workflowCode",
+                              "caseRef": "$.caseRef"
+                            }
+                          },
+                          "target": "_blank",
+                          "rel": "noopener"
+                        },
+                        {
+                          "component": "text",
+                          "text": "Set the expected outcome for each activity"
+                        },
+                        {
+                          "component": "text",
+                          "text": "Come back to this page and confirm the outcomes are ready for review"
+                        }
+                      ]
+                    }
+                  ],
+                  "valueOptions": [
+                    {
+                      "code": "COMPLETE",
+                      "name": "Complete",
+                      "theme": "SUCCESS",
+                      "altName": "Outcomes ready for review",
+                      "completes": true
+                    },
+                    {
+                      "code": "CANNOT_COMPLETE",
+                      "name": "Cannot complete",
+                      "theme": "ERROR",
+                      "altName": "Cannot complete",
+                      "completes": false,
+                      "comment": {
+                        "label": "Why can the outcomes not be completed?",
+                        "mandatory": true
+                      }
+                    }
+                  ],
+                  "requiredRoles": {
+                    "allOf": ["ROLE_EGR", "ROLE_EGR_OUTCOME_SPECIALIST"],
+                    "anyOf": []
+                  }
+                }
+              ]
+            },
+            {
+              "code": "LEAD_REVIEW_TASKS",
+              "name": "Lead review",
+              "description": "Review the tailored draft agreement before it is offered",
+              "tasks": [
+                {
+                  "code": "REVIEW_TAILORED_AGREEMENT",
+                  "name": "Review the tailored agreement",
+                  "mandatory": true,
+                  "description": [
+                    {
+                      "component": "heading",
+                      "text": "Review the tailored agreement",
+                      "level": 2
+                    },
+                    {
+                      "component": "ordered-list",
+                      "items": [
+                        {
+                          "component": "url",
+                          "text": "Check the tailored requirements and their change history in Grants Platform admin (opens in new tab)",
+                          "href": {
+                            "urlTemplate": "$.definitions.grantsPlatformAdmin.requirementsUrl",
+                            "params": {
+                              "workflowCode": "$.workflowCode",
+                              "caseRef": "$.caseRef"
+                            }
+                          },
+                          "target": "_blank",
+                          "rel": "noopener"
+                        },
+                        {
+                          "component": "text",
+                          "text": "Preview the draft agreement from the Agreements tab"
+                        },
+                        {
+                          "component": "text",
+                          "text": "Come back to this page and confirm the agreement is ready to offer"
+                        }
+                      ]
+                    }
+                  ],
+                  "valueOptions": [
+                    {
+                      "code": "APPROVED",
+                      "name": "Approved",
+                      "theme": "SUCCESS",
+                      "altName": "Ready to offer",
+                      "completes": true
+                    },
+                    {
+                      "code": "CHANGES_NEEDED",
+                      "name": "Changes needed",
+                      "theme": "NOTICE",
+                      "altName": "Changes needed",
+                      "completes": false,
+                      "comment": {
+                        "label": "What needs to change?",
+                        "mandatory": true
+                      }
+                    }
+                  ],
+                  "requiredRoles": {
+                    "allOf": ["ROLE_EGR", "ROLE_EGR_LEAD"],
+                    "anyOf": []
+                  }
+                }
+              ]
+            }
+          ],
+          "statuses": [
+            {
+              "code": "REQUIREMENTS_REVIEW",
+              "name": "Requirements in review",
+              "theme": "INFO",
+              "description": "The draft agreement requirements are being tailored and reviewed",
+              "interactive": true,
+              "transitions": [
+                {
+                  "targetPosition": "PRE_AWARD:TAILOR_AGREEMENT:OFFER_REQUESTED",
+                  "checkTasks": true,
+                  "action": {
+                    "code": "APPROVE_OFFER",
+                    "name": "Approve and offer agreement",
+                    "checkTasks": true,
+                    "comment": {
+                      "label": "Explain this decision",
+                      "helpText": "You must include an explanation for auditing purposes.",
+                      "mandatory": true
+                    }
+                  }
+                },
+                {
+                  "targetPosition": "PRE_AWARD:TAILOR_AGREEMENT:WITHDRAWAL_REQUESTED",
+                  "checkTasks": false,
+                  "action": {
+                    "code": "WITHDRAW_APPLICATION",
+                    "name": "Withdraw",
+                    "checkTasks": false,
+                    "comment": {
+                      "label": "Explain this decision",
+                      "helpText": "You must include an explanation for auditing purposes.",
+                      "mandatory": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "code": "OFFER_REQUESTED",
+              "name": "Offer requested",
+              "theme": "INFO",
+              "description": "The agreement is being offered to the applicant",
+              "interactive": false,
+              "closes": false,
+              "transitions": [
+                {
+                  "targetPosition": "PRE_AWARD:CUSTOMER_AGREEMENT_REVIEW:AGREEMENT_OFFERED",
+                  "checkTasks": false,
+                  "action": null
+                },
+                {
+                  "targetPosition": "PRE_AWARD:TAILOR_AGREEMENT:AGREEMENT_NOT_READY",
+                  "checkTasks": false,
+                  "action": null
+                }
+              ]
+            },
+            {
+              "code": "AGREEMENT_NOT_READY",
+              "name": "Agreement not ready: requirements incomplete",
+              "theme": "WARN",
+              "description": "The agreement can't be offered because some requirements are incomplete",
+              "interactive": true,
+              "transitions": [
+                {
+                  "targetPosition": "PRE_AWARD:TAILOR_AGREEMENT:OFFER_REQUESTED",
+                  "checkTasks": true,
+                  "action": {
+                    "code": "APPROVE_OFFER",
+                    "name": "Approve and offer agreement",
+                    "checkTasks": true,
+                    "comment": {
+                      "label": "Explain this decision",
+                      "helpText": "You must include an explanation for auditing purposes.",
+                      "mandatory": true
+                    }
+                  }
+                },
+                {
+                  "targetPosition": "PRE_AWARD:TAILOR_AGREEMENT:REQUIREMENTS_REVIEW",
+                  "checkTasks": false,
+                  "action": {
+                    "code": "RETURN_TO_REQUIREMENTS_REVIEW",
+                    "name": "Return to requirements review",
+                    "checkTasks": false,
+                    "comment": {
+                      "label": "Explain this decision",
+                      "helpText": "You must include an explanation for auditing purposes.",
+                      "mandatory": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "code": "WITHDRAWAL_REQUESTED",
+              "name": "Withdrawal requested",
+              "theme": "WARN",
+              "description": "Application withdrawal has been requested",
+              "interactive": false,
+              "closes": false,
+              "transitions": [
+                {
+                  "targetPosition": "PRE_AWARD:TAILOR_AGREEMENT:APPLICATION_WITHDRAWN",
+                  "checkTasks": false,
+                  "action": null
+                }
+              ]
+            },
+            {
+              "code": "APPLICATION_WITHDRAWN",
+              "name": "Withdrawn",
+              "theme": "WARN",
+              "description": "Application has been withdrawn",
+              "interactive": false,
+              "closes": true,
+              "transitions": []
+            }
+          ]
+        },
+        {
+          "code": "CUSTOMER_AGREEMENT_REVIEW",
+          "name": "Agreement with applicant",
+          "description": "Agreement is with the applicant, awaiting their response",
+          "taskGroups": [],
+          "statuses": [
+            {
+              "code": "AGREEMENT_OFFERED",
+              "name": "Agreement offered",
+              "theme": "NOTICE",
+              "description": "The agreement has been offered to the applicant",
+              "interactive": false,
+              "closes": false,
+              "transitions": [
+                {
+                  "targetPosition": "POST_AGREEMENT_MONITORING:MONITORING:AGREEMENT_ACCEPTED",
+                  "checkTasks": false,
+                  "action": null
+                },
+                {
+                  "targetPosition": "PRE_AWARD:CUSTOMER_AGREEMENT_REVIEW:WITHDRAWAL_REQUESTED",
+                  "checkTasks": false,
+                  "action": {
+                    "code": "WITHDRAW_APPLICATION",
+                    "name": "Withdraw",
+                    "checkTasks": false,
+                    "comment": {
+                      "label": "Explain this decision",
+                      "helpText": "You must include an explanation for auditing purposes.",
+                      "mandatory": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "code": "WITHDRAWAL_REQUESTED",
+              "name": "Withdrawal requested",
+              "theme": "WARN",
+              "description": "Application withdrawal has been requested",
+              "interactive": false,
+              "closes": false,
+              "transitions": [
+                {
+                  "targetPosition": "PRE_AWARD:CUSTOMER_AGREEMENT_REVIEW:APPLICATION_WITHDRAWN",
+                  "checkTasks": false,
+                  "action": null
+                },
+                {
+                  "targetPosition": "POST_AGREEMENT_MONITORING:MONITORING:AGREEMENT_ACCEPTED",
+                  "checkTasks": false,
+                  "action": null
+                }
+              ]
+            },
+            {
+              "code": "APPLICATION_WITHDRAWN",
+              "name": "Withdrawn",
+              "theme": "WARN",
+              "description": "Application has been withdrawn",
+              "interactive": false,
+              "closes": true,
+              "transitions": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "POST_AGREEMENT_MONITORING",
+      "name": "Post agreement monitoring",
+      "stages": [
+        {
+          "code": "MONITORING",
+          "name": "Monitoring",
+          "description": "Monitor accepted agreement",
+          "taskGroups": [],
+          "statuses": [
+            {
+              "code": "AGREEMENT_ACCEPTED",
+              "name": "Agreement accepted",
+              "theme": "SUCCESS",
+              "description": "The applicant has accepted the agreement",
+              "interactive": false,
+              "transitions": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

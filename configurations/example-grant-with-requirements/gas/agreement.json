@@ -1,0 +1,1388 @@
+{
+  "agreementNumberPrefix": "EGR",
+  "code": "example-grant-with-requirements",
+  "create": {
+    "target": "draft",
+    "application": "$.input.answers",
+    "values": {
+      "schemeCode": "CSHT",
+      "name": "jsonata:$.application.applicant.business.name & ' CSHT'",
+      "applicant": {
+        "business": {
+          "name": "$.application.applicant.business.name",
+          "address": {
+            "line1": "$.application.applicant.business.address.line1",
+            "line2": "$.application.applicant.business.address.line2",
+            "city": "$.application.applicant.business.address.city",
+            "postalCode": "$.application.applicant.business.address.postalCode"
+          }
+        },
+        "customer": {
+          "name": {
+            "first": "$.application.applicant.customer.name.first",
+            "last": "$.application.applicant.customer.name.last"
+          }
+        }
+      },
+      "startDate": "jsonata:($start := ($today := $now(); $year := $number($substring($today, 0, 4)); $month := $number($substring($today, 5, 2)); $formatInteger($month = 12 ? $year + 1 : $year, '0000') & '-' & $formatInteger($month = 12 ? 1 : $month + 1, '00') & '-01'); $start)",
+      "endDate": "jsonata:($start := ($today := $now(); $year := $number($substring($today, 0, 4)); $month := $number($substring($today, 5, 2)); $formatInteger($month = 12 ? $year + 1 : $year, '0000') & '-' & $formatInteger($month = 12 ? 1 : $month + 1, '00') & '-01'); $yearsLater := function($date, $years) { $fromMillis($toMillis($formatInteger($number($substring($date, 0, 4)) + $years, '0000') & $substring($date, 4)) - 86400000, '[Y0001]-[M01]-[D01]') }; $yearsLater($start, 5))",
+      "parcels": "jsonata:[$.application.parcels.{'id': sheetId & '-' & parcelId, 'sheetId': sheetId, 'parcelId': parcelId, 'area': {'quantity': area, 'unit': 'ha'}}]",
+      "actions": "jsonata:($start := ($today := $now(); $year := $number($substring($today, 0, 4)); $month := $number($substring($today, 5, 2)); $formatInteger($month = 12 ? $year + 1 : $year, '0000') & '-' & $formatInteger($month = 12 ? 1 : $month + 1, '00') & '-01'); $yearsLater := function($date, $years) { $fromMillis($toMillis($formatInteger($number($substring($date, 0, 4)) + $years, '0000') & $substring($date, 4)) - 86400000, '[Y0001]-[M01]-[D01]') }; $end := $yearsLater($start, 5); $catalogue := {'CGS22': {'title': 'Manage priority habitat species-rich grassland', 'ratePence': 64600}, 'CGS24': {'title': 'Supplement: Haymaking (late cut)', 'ratePence': 18700}, 'CGS26': {'title': 'Manage grassland with very low inputs', 'ratePence': 15100}, 'CSP17': {'title': 'Supplement: Keep native breeds on grazed habitats (more than 80%)', 'ratePence': 14600}, 'CSP6': {'title': 'Supplement: Cattle grazing (non-moorland)', 'ratePence': 5900}}; [$.application.actions.($entry := $lookup($catalogue, code); $annual := $round(quantity * $entry.ratePence); {'code': code, 'description': $entry.title, 'parcel': sheetId & '-' & parcelId, 'quantity': quantity, 'unit': 'ha', 'ratePence': $entry.ratePence, 'durationYears': 5, 'startDate': $start, 'endDate': $end, 'annualAmountPence': $annual, 'totalAmountPence': $annual * 5})])",
+      "items": "jsonata:($start := ($today := $now(); $year := $number($substring($today, 0, 4)); $month := $number($substring($today, 5, 2)); $formatInteger($month = 12 ? $year + 1 : $year, '0000') & '-' & $formatInteger($month = 12 ? 1 : $month + 1, '00') & '-01'); $yearsLater := function($date, $years) { $fromMillis($toMillis($formatInteger($number($substring($date, 0, 4)) + $years, '0000') & $substring($date, 4)) - 86400000, '[Y0001]-[M01]-[D01]') }; $completion := $yearsLater($start, 3); $catalogue := {'BN12': {'title': 'Stone Wall Restoration', 'unit': 'metres', 'ratePence': 3191}, 'FG12': {'title': 'Wooden Field Gate', 'unit': 'units', 'ratePence': 48990}}; [$.application.capitalItems.($entry := $lookup($catalogue, code); {'code': code, 'description': $entry.title, 'parcel': sheetId & '-' & parcelId, 'quantity': quantity, 'unit': $entry.unit, 'ratePence': $entry.ratePence, 'totalAmountPence': $round(quantity * $entry.ratePence), 'endDate': $completion})])"
+    }
+  },
+  "states": {
+    "draft": {
+      "applicantVisible": false,
+      "requirementsEditable": true,
+      "on": {
+        "offer": {
+          "target": "offered"
+        },
+        "withdraw": {
+          "target": "withdrawn"
+        },
+        "cancel": {
+          "target": "cancelled"
+        }
+      }
+    },
+    "offered": {
+      "applicantVisible": true,
+      "requirementsEditable": false,
+      "page": "offered",
+      "on": {
+        "accept": {
+          "target": "accepted",
+          "page": "accept",
+          "validation": {
+            "required": [
+              {
+                "name": "confirm",
+                "value": "confirmed",
+                "href": "#confirm",
+                "message": "Confirm this agreement offer before accepting it"
+              }
+            ]
+          }
+        },
+        "withdraw": {
+          "target": "withdrawn"
+        },
+        "cancel": {
+          "target": "cancelled"
+        }
+      }
+    },
+    "accepted": {
+      "applicantVisible": true,
+      "requirementsEditable": false,
+      "page": "accepted",
+      "on": {
+        "terminate": {
+          "target": "terminated"
+        }
+      }
+    },
+    "withdrawn": {
+      "applicantVisible": false,
+      "requirementsEditable": false
+    },
+    "cancelled": {
+      "applicantVisible": false,
+      "requirementsEditable": false
+    },
+    "terminated": {
+      "applicantVisible": true,
+      "requirementsEditable": false,
+      "page": "terminated"
+    }
+  },
+  "pages": {
+    "document": {
+      "title": "Agreement Document",
+      "layout": "document",
+      "contents": true,
+      "print": true,
+      "watermarks": {
+        "draft": "DRAFT",
+        "offered": "DRAFT",
+        "withdrawn": "WITHDRAWN",
+        "cancelled": "CANCELLED",
+        "terminated": "TERMINATED"
+      },
+      "components": [
+        {
+          "component": "grid-row",
+          "components": [
+            {
+              "component": "grid-column",
+              "width": "full",
+              "components": [
+                {
+                  "component": "notification-banner",
+                  "condition": "jsonata:$.agreement.state = 'draft'",
+                  "title": "This agreement is being prepared and has not been offered"
+                },
+                {
+                  "component": "notification-banner",
+                  "condition": "jsonata:$.agreement.state = 'offered'",
+                  "title": "This agreement offer has not been accepted yet"
+                },
+                {
+                  "component": "notification-banner",
+                  "condition": "jsonata:$.agreement.state = 'withdrawn'",
+                  "title": "This agreement offer has been withdrawn"
+                },
+                {
+                  "component": "notification-banner",
+                  "condition": "jsonata:$.agreement.state = 'cancelled'",
+                  "title": "This agreement offer has been cancelled"
+                },
+                {
+                  "component": "notification-banner",
+                  "condition": "jsonata:$.agreement.state = 'terminated'",
+                  "title": "This agreement has been terminated"
+                },
+                {
+                  "component": "heading",
+                  "level": 1,
+                  "text": "Agreement Document"
+                },
+                {
+                  "component": "heading",
+                  "level": 2,
+                  "size": "m",
+                  "text": "Countryside Stewardship Higher Tier (CSHT) (including capital items)"
+                },
+                {
+                  "component": "heading",
+                  "level": 2,
+                  "size": "s",
+                  "text": "Agreement"
+                },
+                {
+                  "component": "description-list",
+                  "classes": "govuk-body dataset-info",
+                  "rows": [
+                    {
+                      "label": {
+                        "text": "Agreement Document type:"
+                      },
+                      "value": {
+                        "text": "$.agreement.schemeCode"
+                      }
+                    },
+                    {
+                      "label": {
+                        "text": "Agreement Number:"
+                      },
+                      "value": {
+                        "text": "$.agreement.agreementNumber"
+                      }
+                    },
+                    {
+                      "label": {
+                        "text": "Agreement Name:"
+                      },
+                      "value": {
+                        "text": "$.agreement.name"
+                      }
+                    },
+                    {
+                      "label": {
+                        "text": "Agreement Start Date:"
+                      },
+                      "value": {
+                        "text": "jsonata:($fmtDate := function($d) { $substring($d, 8, 2) & '/' & $substring($d, 5, 2) & '/' & $substring($d, 0, 4) }; $fmtDate($.agreement.startDate))"
+                      }
+                    },
+                    {
+                      "label": {
+                        "text": "Agreement End Date:"
+                      },
+                      "value": {
+                        "text": "jsonata:($fmtDate := function($d) { $substring($d, 8, 2) & '/' & $substring($d, 5, 2) & '/' & $substring($d, 0, 4) }; $fmtDate($.agreement.endDate))"
+                      }
+                    },
+                    {
+                      "label": {
+                        "text": "SBI:"
+                      },
+                      "value": {
+                        "text": "$.agreement.identifiers.sbi"
+                      }
+                    },
+                    {
+                      "label": {
+                        "text": "Agreement Holder:"
+                      },
+                      "value": {
+                        "text": "$.agreement.applicant.business.name"
+                      }
+                    },
+                    {
+                      "label": {
+                        "text": "Address:"
+                      },
+                      "value": {
+                        "text": "jsonata:$join([$.agreement.applicant.business.address.line1, $.agreement.applicant.business.address.line2, $.agreement.applicant.business.address.city][$ != null and $ != ''], ', ')"
+                      }
+                    },
+                    {
+                      "label": {
+                        "text": "Post Code:"
+                      },
+                      "value": {
+                        "text": "$.agreement.applicant.business.address.postalCode"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "sections": [
+        {
+          "id": "introduction",
+          "title": "Introduction and overview: Countryside Stewardship Higher Tier (CSHT) (including capital items)",
+          "components": [
+            {
+              "component": "paragraph",
+              "text": "This is the Countryside Stewardship Higher Tier (CSHT) “Agreement Document”. It sets out your specific details for your Countryside Stewardship Agreement as the agreement holder. In particular, it details the term of your Agreement, the Agreement Land, the sum to be paid and what you need to do to receive payment. The CSHT “Agreement” comprises:"
+            },
+            {
+              "component": "unordered-list",
+              "items": [
+                {
+                  "text": "this Agreement Document"
+                },
+                {
+                  "text": "the CSHT Terms and Conditions"
+                },
+                {
+                  "text": "the Actions you have chosen and as set out in this Agreement"
+                },
+                {
+                  "text": "the Countryside Stewardship Guidance"
+                },
+                {
+                  "text": "any capital items you have chosen"
+                }
+              ]
+            },
+            {
+              "component": "paragraph",
+              "text": "When you enter the Agreement, you are agreeing to the terms and conditions applicable to the Agreement as set out in the list above."
+            },
+            {
+              "component": "paragraph",
+              "text": "It is also your responsibility to make sure you obtain, maintain and comply with any permits, licences, permissions, consents, approvals, certificates and authorisations (whether statutory or otherwise) which are needed to comply with your obligations under the Agreement. Details of any that may be required can be found by reading the CSHT action requirements on GOV.UK."
+            },
+            {
+              "component": "paragraph",
+              "text": "The GOV.UK action pages will also detail any additional action conditions you must comply with and will also specify any evidence you must keep showing what you have done to complete the action or capital item."
+            },
+            {
+              "component": "paragraph",
+              "text": "The CSHT Guidance, Terms and Conditions and detailed requirements for CSHT actions are published on GOV.UK."
+            },
+            {
+              "component": "paragraph",
+              "items": [
+                {
+                  "text": "Use this link for all CSHT information: "
+                },
+                {
+                  "component": "url",
+                  "href": "https://www.gov.uk/government/publications/countryside-stewardship-higher-tier-get-ready-to-apply",
+                  "text": "Countryside Stewardship Higher Tier: get ready to apply",
+                  "classes": "govuk-link"
+                }
+              ]
+            },
+            {
+              "component": "paragraph",
+              "items": [
+                {
+                  "text": "The requirements for capital items available for CSHT are also published on GOV.UK. Use this link for CSHT capital items information: "
+                },
+                {
+                  "component": "url",
+                  "href": "https://www.gov.uk/government/publications/countryside-stewardship-higher-tier-get-ready-to-apply/countryside-stewardship-higher-tier-new-capital-items",
+                  "text": "Countryside Stewardship Higher Tier: capital items",
+                  "classes": "govuk-link"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "parties",
+          "title": "Parties to the Agreement",
+          "components": [
+            {
+              "component": "paragraph",
+              "text": "This Agreement is between:"
+            },
+            {
+              "component": "paragraph",
+              "items": [
+                {
+                  "text": "jsonata:$.agreement.applicant.business.name & ', ' & $join([$.agreement.applicant.business.address.line1, $.agreement.applicant.business.address.line2, $.agreement.applicant.business.address.city, $.agreement.applicant.business.address.postalCode][$ != null and $ != ''], ', ')"
+                },
+                {
+                  "text": " (“you” as the agreement holder) and the Rural Payments Agency, PO Box 324, Worksop, S95 1DF, acting as a delivery body on behalf of the Department for Environment, Food and Rural Affairs (“us”, “we”, “our”)."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "agreement-land",
+          "title": "Agreement Land",
+          "components": [
+            {
+              "component": "paragraph",
+              "text": "The “Agreement Land” comprises the following land parcels:"
+            },
+            {
+              "component": "table",
+              "classes": "govuk-table--small-text-until-tablet table-bordered",
+              "head": [
+                {
+                  "text": "Parcel number"
+                },
+                {
+                  "text": "Total parcel area (hectares)"
+                },
+                {
+                  "text": "For your own use"
+                }
+              ],
+              "rowsRef": "jsonata:[$.agreement.parcels^(sheetId, parcelId).{'parcel': sheetId & ' ' & parcelId, 'area': $formatNumber(area.quantity, '0.0000')}]",
+              "rows": [
+                {
+                  "text": "@.parcel"
+                },
+                {
+                  "text": "@.area"
+                },
+                {
+                  "text": ""
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "objectives",
+          "title": "Agreement Objectives",
+          "components": [
+            {
+              "component": "paragraph",
+              "text": "In line with this agreement the agreement holder will manage their land to protect, restore or enhance the environment, its biodiversity and mitigate the effects of climate change."
+            }
+          ]
+        },
+        {
+          "id": "period",
+          "title": "Agreement Period",
+          "components": [
+            {
+              "component": "paragraph",
+              "text": "The period of the agreement is set out below. The “Agreement Start Date” is the first day of your agreement. The “Agreement End Date” is the end date of the longest action on the agreement. Some of your actions may end earlier than this, subject to the provisions for early termination set out in the Terms and Conditions."
+            },
+            {
+              "component": "unordered-list",
+              "items": [
+                {
+                  "text": "jsonata:($fmtDate := function($d) { $substring($d, 8, 2) & '/' & $substring($d, 5, 2) & '/' & $substring($d, 0, 4) }; 'Agreement Start Date: ' & $fmtDate($.agreement.startDate))"
+                },
+                {
+                  "text": "jsonata:($fmtDate := function($d) { $substring($d, 8, 2) & '/' & $substring($d, 5, 2) & '/' & $substring($d, 0, 4) }; 'Agreement End Date: ' & $fmtDate($.agreement.endDate))"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "parcel-actions",
+          "title": "Summary of parcel-based actions",
+          "components": [
+            {
+              "component": "paragraph",
+              "text": "The following is a summary of the parcel based actions agreed to be implemented by you under the Agreement:"
+            },
+            {
+              "component": "table",
+              "classes": "govuk-table--small-text-until-tablet table-bordered",
+              "head": [
+                {
+                  "text": "Parcel number"
+                },
+                {
+                  "text": "Action Code"
+                },
+                {
+                  "text": "Action Title"
+                },
+                {
+                  "text": "Total parcel area (hectares)"
+                },
+                {
+                  "text": "Action Area (hectares) / Length (metres) / Unit"
+                },
+                {
+                  "text": "Action Start date"
+                },
+                {
+                  "text": "Action End date"
+                },
+                {
+                  "text": "Action Duration (years)"
+                }
+              ],
+              "rowsRef": "jsonata:($fmtDate := function($d) { $substring($d, 8, 2) & '/' & $substring($d, 5, 2) & '/' & $substring($d, 0, 4) }; [$.agreement.actions^(parcel, code).($action := $; {'parcel': $replace(parcel, '-', ' '), 'code': code, 'title': description, 'parcelArea': $formatNumber($$.agreement.parcels[id = $action.parcel].area.quantity, '0.0000') & ' ha', 'quantity': $formatNumber(quantity, '0.0000') & ' HA', 'start': $fmtDate(startDate), 'end': $fmtDate(endDate), 'duration': $string(durationYears)})])",
+              "rows": [
+                {
+                  "text": "@.parcel"
+                },
+                {
+                  "text": "@.code"
+                },
+                {
+                  "text": "@.title"
+                },
+                {
+                  "text": "@.parcelArea"
+                },
+                {
+                  "text": "@.quantity"
+                },
+                {
+                  "text": "@.start"
+                },
+                {
+                  "text": "@.end"
+                },
+                {
+                  "text": "@.duration"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "payments",
+          "title": "Schedule of payments",
+          "components": [
+            {
+              "component": "paragraph",
+              "text": "The following is a summary of the parcel-based actions agreed to be implemented by you under the Agreement. These figures are correct as at the agreement start date and may update during the duration of the agreement because of the processes set out in the Terms and Conditions and/or the Countryside Stewardship Guidance."
+            },
+            {
+              "component": "table",
+              "classes": "govuk-table--small-text-until-tablet table-bordered",
+              "head": [
+                {
+                  "text": "Action code"
+                },
+                {
+                  "text": "Action Title"
+                },
+                {
+                  "text": "Total Area under Action"
+                },
+                {
+                  "text": "Payment rate"
+                },
+                {
+                  "text": "Total annual agreement payment"
+                }
+              ],
+              "rowsRef": "jsonata:($gbp := function($p) { '£' & $formatNumber($p / 100, '#,##0.00') }; $codes := [$sort([$distinct($.agreement.actions.code)])]; $rows := [$codes.($code := $; $entries := [$$.agreement.actions[code = $code]]; {'code': $code, 'title': $entries[0].description, 'area': $sum($entries.quantity), 'ratePence': $entries[0].ratePence, 'annualPence': $sum($entries.annualAmountPence), 'years': $entries[0].durationYears})]; $append([$rows.{'code': code, 'title': title, 'area': $formatNumber(area, '0.0000') & ' HA', 'rate': $gbp(ratePence) & '/ha', 'annual': $gbp(annualPence)}], [{'code': '', 'title': '', 'area': '', 'rate': 'Total', 'annual': $gbp($sum($rows.annualPence))}]))",
+              "rows": [
+                {
+                  "text": "@.code"
+                },
+                {
+                  "text": "@.title"
+                },
+                {
+                  "text": "@.area"
+                },
+                {
+                  "text": "@.rate"
+                },
+                {
+                  "text": "@.annual"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "annual-payments",
+          "title": "Annual payment schedule",
+          "components": [
+            {
+              "component": "paragraph",
+              "text": "The following table shows the payment for the delivery of the Actions by you in each Agreement Year."
+            },
+            {
+              "component": "table",
+              "classes": "govuk-table--small-text-until-tablet table-bordered",
+              "head": [
+                {
+                  "text": "Action Code"
+                },
+                {
+                  "text": "Year 1"
+                },
+                {
+                  "text": "Year 2"
+                },
+                {
+                  "text": "Year 3"
+                },
+                {
+                  "text": "Year 4"
+                },
+                {
+                  "text": "Year 5"
+                },
+                {
+                  "text": "Total agreement payment"
+                }
+              ],
+              "rowsRef": "jsonata:($gbp := function($p) { '£' & $formatNumber($p / 100, '#,##0.00') }; $codes := [$sort([$distinct($.agreement.actions.code)])]; $rows := [$codes.($code := $; $entries := [$$.agreement.actions[code = $code]]; {'code': $code, 'title': $entries[0].description, 'area': $sum($entries.quantity), 'ratePence': $entries[0].ratePence, 'annualPence': $sum($entries.annualAmountPence), 'years': $entries[0].durationYears})]; $annualTotal := $sum($rows.annualPence); $append([$rows.{'code': code, 'y1': $gbp(annualPence), 'y2': $gbp(annualPence), 'y3': $gbp(annualPence), 'y4': $gbp(annualPence), 'y5': $gbp(annualPence), 'total': $gbp(annualPence * years)}], [{'code': 'Total', 'y1': $gbp($annualTotal), 'y2': $gbp($annualTotal), 'y3': $gbp($annualTotal), 'y4': $gbp($annualTotal), 'y5': $gbp($annualTotal), 'total': $gbp($sum($.agreement.actions.totalAmountPence))}]))",
+              "rows": [
+                {
+                  "text": "@.code"
+                },
+                {
+                  "text": "@.y1"
+                },
+                {
+                  "text": "@.y2"
+                },
+                {
+                  "text": "@.y3"
+                },
+                {
+                  "text": "@.y4"
+                },
+                {
+                  "text": "@.y5"
+                },
+                {
+                  "text": "@.total"
+                }
+              ]
+            },
+            {
+              "component": "paragraph",
+              "classes": "govuk-!-font-weight-bold",
+              "text": "jsonata:($gbp := function($p) { '£' & $formatNumber($p / 100, '#,##0.00') }; 'The total payment for your agreement is ' & $gbp($sum($.agreement.actions.totalAmountPence)))"
+            }
+          ]
+        },
+        {
+          "id": "prescriptions",
+          "title": "Prescriptions for CSHT actions",
+          "components": [
+            {
+              "component": "paragraph",
+              "text": "The following tables set out the prescriptions which you must comply with. For parcel information and action details, please refer to the Summary of Actions. Where an action has been selected and tailored to you in this Agreement Document, the requirement for the action as set out in this document will take precedence over the action requirements as published in the Countryside Stewardship Guidance."
+            },
+            {
+              "component": "repeat",
+              "itemsRef": "jsonata:[$.agreement.actions^(code, parcel)]",
+              "items": [
+                {
+                  "component": "heading",
+                  "level": 3,
+                  "size": "s",
+                  "condition": "jsonata:$count($.agreement.requirements[included = true and @.id in subjectRefs]) > 0",
+                  "text": "jsonata:$.agreement.requirements[included = true and @.id in subjectRefs][0].categoryLabel"
+                },
+                {
+                  "component": "table",
+                  "classes": "govuk-table--small-text-until-tablet table-bordered govuk-!-margin-bottom-0",
+                  "head": [
+                    {
+                      "text": "Action Code"
+                    },
+                    {
+                      "text": "@.code"
+                    },
+                    {
+                      "text": "@.description",
+                      "colspan": 2
+                    }
+                  ],
+                  "rowsRef": "jsonata:[{'area': 'Parcel Area: ' & $formatNumber($.agreement.parcels[id = @.parcel].area.quantity, '0.0000'), 'parcel': 'Parcel No.: ' & $replace(@.parcel, '-', ' '), 'quantity': 'Action Quantity: ' & $formatNumber(@.quantity, '0.0000') & ' HA'}]",
+                  "rows": [
+                    {
+                      "text": "Parcel Information"
+                    },
+                    {
+                      "text": "@.area"
+                    },
+                    {
+                      "text": "@.parcel"
+                    },
+                    {
+                      "text": "@.quantity"
+                    }
+                  ]
+                },
+                {
+                  "component": "table",
+                  "classes": "govuk-table--small-text-until-tablet table-bordered",
+                  "head": [
+                    {
+                      "text": "Prescriptions",
+                      "colspan": 2
+                    }
+                  ],
+                  "rowsRef": "jsonata:[$.agreement.requirements[included = true and @.id in subjectRefs]^(order)]",
+                  "rows": [
+                    {
+                      "text": "@.referenceCode"
+                    },
+                    {
+                      "text": "jsonata:@.status = 'complete' ? @.text : 'Not completed yet'"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "component": "repeat",
+              "itemsRef": "jsonata:[$distinct($.agreement.requirements[included = true and $count(subjectRefs) = 0].{'code': categoryCode, 'label': categoryLabel, 'order': categoryOrder})^(order)]",
+              "items": [
+                {
+                  "component": "heading",
+                  "level": 3,
+                  "size": "s",
+                  "text": "@.label"
+                },
+                {
+                  "component": "repeat",
+                  "itemsRef": "jsonata:[$.agreement.requirements[included = true and $count(subjectRefs) = 0 and categoryCode = @.code]^(order)]",
+                  "items": [
+                    {
+                      "component": "warning-text",
+                      "condition": "jsonata:@.status = 'incomplete'",
+                      "text": "jsonata:@.title & ': not completed yet'"
+                    },
+                    {
+                      "component": "component-container",
+                      "contentRef": "@.components"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "capital-items",
+          "title": "Summary of capital items",
+          "condition": "jsonata:$count($.agreement.items) > 0",
+          "components": [
+            {
+              "component": "paragraph",
+              "text": "The following is a summary of the capital items which you are required to deliver under the Agreement:"
+            },
+            {
+              "component": "table",
+              "classes": "govuk-table--small-text-until-tablet table-bordered",
+              "head": [
+                {
+                  "text": "Parcel number"
+                },
+                {
+                  "text": "Item code"
+                },
+                {
+                  "text": "Item Title"
+                },
+                {
+                  "text": "Length / Unit / Number"
+                },
+                {
+                  "text": "Payment rate"
+                }
+              ],
+              "rowsRef": "jsonata:($gbp := function($p) { '£' & $formatNumber($p / 100, '#,##0.00') }; [[$.agreement.items^(parcel, code)].{'parcel': $replace(parcel, '-', ' '), 'code': code, 'title': description, 'quantity': $formatNumber(quantity, unit = 'metres' ? '0.0000' : '0.00') & ' ' & (unit = 'metres' ? 'Metres' : 'Units'), 'rate': $gbp(ratePence) & '/' & unit}])",
+              "rows": [
+                {
+                  "text": "@.parcel"
+                },
+                {
+                  "text": "@.code"
+                },
+                {
+                  "text": "@.title"
+                },
+                {
+                  "text": "@.quantity"
+                },
+                {
+                  "text": "@.rate"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "capital-schedule",
+          "title": "Schedule of completion dates and payment rates for capital items",
+          "condition": "jsonata:$count($.agreement.items) > 0",
+          "components": [
+            {
+              "component": "paragraph",
+              "text": "The following table provides further details regarding the capital items that you are required to deliver in order to receive payment under the Agreement. The capital items must be completed by the relevant “Completion Date” and the relevant payment must be claimed by the relevant “Claim By” date. The payment will be based on the value included in the Payment Claim but will not exceed the relevant “Max. Value”. Please refer to the Countryside Stewardship Guidance, claim form and associated instructions for details of the minimum claim value and what constitutes a valid capital claim. The Countryside Stewardship guidance and the GOV.UK pages will also state if there are any additional requirements relating to specific items."
+            },
+            {
+              "component": "table",
+              "classes": "govuk-table--small-text-until-tablet table-bordered",
+              "head": [
+                {
+                  "text": "Parcel number"
+                },
+                {
+                  "text": "Item Code"
+                },
+                {
+                  "text": "Length / Unit / Number"
+                },
+                {
+                  "text": "Payment rate"
+                },
+                {
+                  "text": "Max value"
+                },
+                {
+                  "text": "Completion date"
+                },
+                {
+                  "text": "Claim by"
+                }
+              ],
+              "rowsRef": "jsonata:($gbp := function($p) { '£' & $formatNumber($p / 100, '#,##0.00') }; $fmtDate := function($d) { $substring($d, 8, 2) & '/' & $substring($d, 5, 2) & '/' & $substring($d, 0, 4) }; $claimBy := function($d) { ($next := $fromMillis($toMillis($d) + 86400000, '[Y0001]-[M01]-[D01]'); $month := $number($substring($next, 5, 2)) + 3; $year := $number($substring($next, 0, 4)) + ($month > 12 ? 1 : 0); $fromMillis($toMillis($formatInteger($year, '0000') & '-' & $formatInteger($month > 12 ? $month - 12 : $month, '00') & $substring($next, 7)) - 86400000, '[Y0001]-[M01]-[D01]')) }; [[$.agreement.items^(parcel, code)].{'parcel': $replace(parcel, '-', ' '), 'code': code, 'quantity': $formatNumber(quantity, unit = 'metres' ? '0.0000' : '0.00') & ' ' & (unit = 'metres' ? 'Metres' : 'Units'), 'rate': $gbp(ratePence) & '/' & unit, 'max': $gbp(totalAmountPence), 'completion': $fmtDate(endDate), 'claimBy': $fmtDate($claimBy(endDate))}])",
+              "rows": [
+                {
+                  "text": "@.parcel"
+                },
+                {
+                  "text": "@.code"
+                },
+                {
+                  "text": "@.quantity"
+                },
+                {
+                  "text": "@.rate"
+                },
+                {
+                  "text": "@.max"
+                },
+                {
+                  "text": "@.completion"
+                },
+                {
+                  "text": "@.claimBy"
+                }
+              ]
+            },
+            {
+              "component": "paragraph",
+              "text": "Certain capital items must be maintained for a minimum duration. Further details are set out in the Countryside Stewardship Guidance."
+            }
+          ]
+        },
+        {
+          "id": "capital-specifications",
+          "title": "Specifications for capital items",
+          "condition": "jsonata:$count($.agreement.items) > 0",
+          "components": [
+            {
+              "component": "paragraph",
+              "text": "The following tables set out the detailed requirements which the Agreement Holder must comply with."
+            },
+            {
+              "component": "repeat",
+              "itemsRef": "jsonata:[$.agreement.items^(code, parcel)]",
+              "items": [
+                {
+                  "component": "heading",
+                  "level": 3,
+                  "size": "s",
+                  "condition": "jsonata:$count($.agreement.requirements[included = true and @.id in subjectRefs]) > 0",
+                  "text": "jsonata:$.agreement.requirements[included = true and @.id in subjectRefs][0].categoryLabel"
+                },
+                {
+                  "component": "table",
+                  "classes": "govuk-table--small-text-until-tablet table-bordered govuk-!-margin-bottom-0",
+                  "head": [
+                    {
+                      "text": "Item Code"
+                    },
+                    {
+                      "text": "@.code"
+                    },
+                    {
+                      "text": "@.description"
+                    }
+                  ],
+                  "rowsRef": "jsonata:[{'parcel': $replace(@.parcel, '-', ' ')}]",
+                  "rows": [
+                    {
+                      "text": "Parcel No.:"
+                    },
+                    {
+                      "text": "@.parcel"
+                    },
+                    {
+                      "text": ""
+                    }
+                  ]
+                },
+                {
+                  "component": "table",
+                  "classes": "govuk-table--small-text-until-tablet table-bordered",
+                  "head": [
+                    {
+                      "text": "Specifications",
+                      "colspan": 2
+                    }
+                  ],
+                  "rowsRef": "jsonata:[$.agreement.requirements[included = true and @.id in subjectRefs]^(order)]",
+                  "rows": [
+                    {
+                      "text": "@.referenceCode"
+                    },
+                    {
+                      "text": "jsonata:@.status = 'complete' ? @.text : 'Not completed yet'"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "signature",
+          "title": "Electronic signature",
+          "condition": "jsonata:$exists($.agreement.acceptedAt)",
+          "components": [
+            {
+              "component": "paragraph",
+              "text": "jsonata:'The Agreement comprising this Agreement Document, the CSHT guidance and the Terms and Conditions have been accepted by ' & $.agreement.applicant.customer.name.first & ' ' & $.agreement.applicant.customer.name.last & ' – ' & $.agreement.applicant.business.name & ' on ' & $fromMillis($toMillis($.agreement.acceptedAt), '[D1] [MNn] [Y0001]')"
+            }
+          ]
+        },
+        {
+          "id": "data-protection",
+          "title": "Data Protection",
+          "components": [
+            {
+              "component": "paragraph",
+              "text": "The Department for Environment, Food and Rural Affairs (Defra) is the data controller for personal data you give to RPA. For information on how we handle personal data go to www.gov.uk and search ‘Rural Payments Agency personal information charter’."
+            }
+          ]
+        }
+      ]
+    },
+    "offered": {
+      "title": "Review your agreement offer",
+      "components": [
+        {
+          "component": "grid-row",
+          "components": [
+            {
+              "component": "grid-column",
+              "width": "two-thirds",
+              "components": [
+                {
+                  "component": "heading",
+                  "level": 1,
+                  "text": "Review your agreement offer"
+                },
+                {
+                  "component": "paragraph",
+                  "text": "If you accept this agreement offer, the resulting agreement will be between the Rural Payments Agency and:"
+                },
+                {
+                  "component": "paragraph",
+                  "items": [
+                    {
+                      "text": "$.agreement.applicant.business.name"
+                    },
+                    {
+                      "component": "line-break"
+                    },
+                    {
+                      "text": "jsonata:$join([$.agreement.applicant.business.address.line1, $.agreement.applicant.business.address.line2, $.agreement.applicant.business.address.city, $.agreement.applicant.business.address.postalCode][$ != null and $ != ''], ', ')"
+                    },
+                    {
+                      "component": "line-break"
+                    },
+                    {
+                      "text": "SBI: "
+                    },
+                    {
+                      "text": "$.agreement.identifiers.sbi"
+                    }
+                  ]
+                },
+                {
+                  "component": "paragraph",
+                  "text": "jsonata:($long := function($d) { $fromMillis($toMillis($d), '[D1] [MNn] [Y0001]') }; 'Your agreement will start on ' & $long($.agreement.startDate) & ' and end on ' & $long($.agreement.endDate) & '.')"
+                },
+                {
+                  "component": "paragraph",
+                  "text": "The rules which apply to your agreement, which you must follow when you enter your agreement, are set out in:"
+                },
+                {
+                  "component": "unordered-list",
+                  "items": [
+                    {
+                      "component": "url",
+                      "href": "https://www.gov.uk/government/publications/countryside-stewardship-higher-tier-get-ready-to-apply",
+                      "text": "Countryside Stewardship Higher Tier: get ready to apply (opens in new tab)",
+                      "classes": "govuk-link",
+                      "target": "_blank",
+                      "rel": "noopener noreferrer"
+                    },
+                    {
+                      "component": "url",
+                      "href": "https://www.gov.uk/government/publications/countryside-stewardship-higher-tier-get-ready-to-apply/countryside-stewardship-higher-tier-new-capital-items",
+                      "text": "Countryside Stewardship Higher Tier: capital items (opens in new tab)",
+                      "classes": "govuk-link",
+                      "target": "_blank",
+                      "rel": "noopener noreferrer"
+                    }
+                  ]
+                },
+                {
+                  "component": "paragraph",
+                  "items": [
+                    {
+                      "component": "url",
+                      "href": {
+                        "urlTemplate": "/agreements/{agreementNumber}/document",
+                        "params": {
+                          "agreementNumber": "$.agreement.agreementNumber"
+                        }
+                      },
+                      "text": "View your agreement offer (opens in new tab)",
+                      "classes": "govuk-link",
+                      "target": "_blank"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "component": "grid-row",
+          "components": [
+            {
+              "component": "grid-column",
+              "width": "full",
+              "components": [
+                {
+                  "component": "heading",
+                  "level": 2,
+                  "text": "Actions"
+                },
+                {
+                  "component": "table",
+                  "classes": "govuk-table--small-text-until-tablet table-bordered",
+                  "head": [
+                    {
+                      "text": "Action"
+                    },
+                    {
+                      "text": "Code"
+                    },
+                    {
+                      "text": "Land parcel"
+                    },
+                    {
+                      "text": "Quantity (ha)"
+                    },
+                    {
+                      "text": "Annual payment"
+                    }
+                  ],
+                  "rowsRef": "jsonata:($gbp := function($p) { '£' & $formatNumber($p / 100, '#,##0.00') }; [$.agreement.actions^(parcel, code).{'action': description, 'code': code, 'parcel': $replace(parcel, '-', ' '), 'quantity': $formatNumber(quantity, '0.0000'), 'annual': $gbp(annualAmountPence)}])",
+                  "rows": [
+                    {
+                      "text": "@.action"
+                    },
+                    {
+                      "text": "@.code"
+                    },
+                    {
+                      "text": "@.parcel"
+                    },
+                    {
+                      "text": "@.quantity"
+                    },
+                    {
+                      "text": "@.annual"
+                    }
+                  ]
+                },
+                {
+                  "component": "heading",
+                  "level": 2,
+                  "text": "Capital items",
+                  "condition": "jsonata:$count($.agreement.items) > 0"
+                },
+                {
+                  "component": "table",
+                  "classes": "govuk-table--small-text-until-tablet table-bordered",
+                  "head": [
+                    {
+                      "text": "Item"
+                    },
+                    {
+                      "text": "Code"
+                    },
+                    {
+                      "text": "Land parcel"
+                    },
+                    {
+                      "text": "Quantity"
+                    },
+                    {
+                      "text": "Maximum payment"
+                    },
+                    {
+                      "text": "Complete by"
+                    }
+                  ],
+                  "rowsRef": "jsonata:($gbp := function($p) { '£' & $formatNumber($p / 100, '#,##0.00') }; $fmtDate := function($d) { $substring($d, 8, 2) & '/' & $substring($d, 5, 2) & '/' & $substring($d, 0, 4) }; [[$.agreement.items^(parcel, code)].{'item': description, 'code': code, 'parcel': $replace(parcel, '-', ' '), 'quantity': $formatNumber(quantity, unit = 'metres' ? '0.0000' : '0.00') & ' ' & (unit = 'metres' ? 'Metres' : 'Units'), 'max': $gbp(totalAmountPence), 'endDate': $fmtDate(endDate)}])",
+                  "rows": [
+                    {
+                      "text": "@.item"
+                    },
+                    {
+                      "text": "@.code"
+                    },
+                    {
+                      "text": "@.parcel"
+                    },
+                    {
+                      "text": "@.quantity"
+                    },
+                    {
+                      "text": "@.max"
+                    },
+                    {
+                      "text": "@.endDate"
+                    }
+                  ],
+                  "condition": "jsonata:$count($.agreement.items) > 0"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "component": "grid-row",
+          "components": [
+            {
+              "component": "grid-column",
+              "width": "two-thirds",
+              "components": [
+                {
+                  "component": "heading",
+                  "level": 2,
+                  "text": "Payments"
+                },
+                {
+                  "component": "summary-list",
+                  "rows": [
+                    {
+                      "label": "Annual payment for actions",
+                      "text": "jsonata:($gbp := function($p) { '£' & $formatNumber($p / 100, '#,##0.00') }; $gbp($sum($.agreement.actions.annualAmountPence)))"
+                    },
+                    {
+                      "label": "Total payment for actions",
+                      "text": "jsonata:($gbp := function($p) { '£' & $formatNumber($p / 100, '#,##0.00') }; $gbp($sum($.agreement.actions.totalAmountPence)))"
+                    },
+                    {
+                      "label": "Maximum payment for capital items",
+                      "text": "jsonata:($gbp := function($p) { '£' & $formatNumber($p / 100, '#,##0.00') }; $gbp($sum($.agreement.items.totalAmountPence)))"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "component": "grid-row",
+          "components": [
+            {
+              "component": "grid-column",
+              "width": "full",
+              "components": [
+                {
+                  "component": "heading",
+                  "level": 2,
+                  "text": "Your prescriptions and specifications"
+                },
+                {
+                  "component": "repeat",
+                  "itemsRef": "jsonata:[$distinct($.agreement.requirements[included = true].{'code': categoryCode, 'label': categoryLabel, 'order': categoryOrder})^(order)]",
+                  "items": [
+                    {
+                      "component": "table",
+                      "classes": "govuk-table--small-text-until-tablet table-bordered",
+                      "caption": "@.label",
+                      "captionClasses": "govuk-table__caption--m",
+                      "head": [
+                        {
+                          "text": "Code"
+                        },
+                        {
+                          "text": "Requirement"
+                        },
+                        {
+                          "text": "Applies to"
+                        }
+                      ],
+                      "rowsRef": "jsonata:[$.agreement.requirements[included = true and categoryCode = @.code]^(order).{'referenceCode': referenceCode, 'text': text, 'appliesTo': $count(subjectRefs) = 0 ? 'Whole agreement' : $join(subjectRefs.($ref := $; $append($$.agreement.actions, $$.agreement.items)[id = $ref].(code & ', parcel ' & $replace(parcel, '-', ' '))), '; ')}]",
+                      "rows": [
+                        {
+                          "text": "@.referenceCode"
+                        },
+                        {
+                          "text": "@.text"
+                        },
+                        {
+                          "text": "@.appliesTo"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "component": "button",
+                  "action": "accept",
+                  "text": "Continue"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "accept": {
+      "title": "Accept your agreement offer",
+      "components": [
+        {
+          "component": "grid-row",
+          "components": [
+            {
+              "component": "grid-column",
+              "width": "two-thirds",
+              "components": [
+                {
+                  "component": "heading",
+                  "level": 1,
+                  "text": "Accept your agreement offer"
+                },
+                {
+                  "component": "paragraph",
+                  "text": "Your agreement will consist of the:"
+                },
+                {
+                  "component": "unordered-list",
+                  "items": [
+                    {
+                      "component": "url",
+                      "href": {
+                        "urlTemplate": "/agreements/{agreementNumber}/document",
+                        "params": {
+                          "agreementNumber": "$.agreement.agreementNumber"
+                        }
+                      },
+                      "text": "Agreement Document (opens in new tab)",
+                      "classes": "govuk-link",
+                      "target": "_blank"
+                    },
+                    {
+                      "text": "CSHT Terms and Conditions"
+                    },
+                    {
+                      "text": "actions and capital items you have chosen"
+                    },
+                    {
+                      "text": "Countryside Stewardship Guidance"
+                    }
+                  ]
+                },
+                {
+                  "component": "paragraph",
+                  "text": "By accepting this offer, you confirm on your own behalf or, where applicable, on behalf of the agreement holder, that:"
+                },
+                {
+                  "component": "unordered-list",
+                  "items": [
+                    {
+                      "text": "you will comply with the obligations under your agreement"
+                    },
+                    {
+                      "text": "the information you gave and the declarations you made in your application remain true and accurate to the best of your knowledge and belief"
+                    },
+                    {
+                      "text": "you have full capacity and authority to enter into the agreement"
+                    },
+                    {
+                      "text": "you are not aware of any circumstances which would render you ineligible or otherwise prevent you from complying with your obligations under the agreement"
+                    },
+                    {
+                      "text": "your obligations under the agreement do not and will not duplicate or conflict in whole or in part with any other legal or contractual obligations you are subject to"
+                    }
+                  ]
+                },
+                {
+                  "component": "form",
+                  "action": "accept",
+                  "components": [
+                    {
+                      "component": "checkboxes",
+                      "name": "confirm",
+                      "items": [
+                        {
+                          "value": "confirmed",
+                          "text": "I confirm I have read the information in this section and accept this agreement offer. I accept it either on my own or my organisation's behalf, or as someone duly authorised to act on behalf of the agreement holder."
+                        }
+                      ]
+                    },
+                    {
+                      "component": "button",
+                      "text": "Accept agreement offer"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "backLink": {
+        "text": "Back",
+        "href": {
+          "urlTemplate": "/agreements/{agreementNumber}",
+          "params": {
+            "agreementNumber": "$.agreement.agreementNumber"
+          }
+        }
+      }
+    },
+    "accepted": {
+      "title": "Your agreement is now active",
+      "components": [
+        {
+          "component": "grid-row",
+          "components": [
+            {
+              "component": "grid-column",
+              "width": "two-thirds",
+              "components": [
+                {
+                  "component": "panel",
+                  "title": "Agreement offer accepted",
+                  "items": [
+                    {
+                      "text": "The start date for this agreement is"
+                    },
+                    {
+                      "component": "line-break"
+                    },
+                    {
+                      "text": "$.agreement.startDate",
+                      "format": "dateLong"
+                    }
+                  ]
+                },
+                {
+                  "component": "paragraph",
+                  "text": "Your agreement number is $.agreement.agreementNumber."
+                },
+                {
+                  "component": "url",
+                  "href": {
+                    "urlTemplate": "/agreements/{agreementNumber}/document",
+                    "params": {
+                      "agreementNumber": "$.agreement.agreementNumber"
+                    }
+                  },
+                  "text": "View and print your agreement (opens in new tab)",
+                  "target": "_blank"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "terminated": {
+      "title": "Your agreement has been terminated",
+      "watermarks": {
+        "terminated": "TERMINATED"
+      },
+      "components": [
+        {
+          "component": "grid-row",
+          "components": [
+            {
+              "component": "grid-column",
+              "width": "two-thirds",
+              "components": [
+                {
+                  "component": "notification-banner",
+                  "title": "This agreement has been terminated",
+                  "text": "This agreement has been terminated. All activities and requirements in the agreement have ended."
+                },
+                {
+                  "component": "summary-list",
+                  "rows": [
+                    {
+                      "label": "Agreement number",
+                      "text": "$.agreement.agreementNumber"
+                    }
+                  ]
+                },
+                {
+                  "component": "url",
+                  "href": {
+                    "urlTemplate": "/agreements/{agreementNumber}/document",
+                    "params": {
+                      "agreementNumber": "$.agreement.agreementNumber"
+                    }
+                  },
+                  "text": "View and print your terminated agreement (opens in new tab)",
+                  "target": "_blank"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
