@@ -1,5 +1,11 @@
 # grants-config-example-grants
 
+## 3.32.1
+
+### Patch Changes
+
+- 35181d6: Redeploy example-grant-with-requirements
+
 ## 3.32.0
 
 ### Minor Changes
