@@ -1,7 +1,7 @@
 {
   "code": "example-grant-with-requirements",
   "metadata": {
-    "description": "Example grant with requirements",
+    "description": "Example grant with requirements!",
     "startDate": {
       "$date": "2100-01-01T00:00:00Z"
     }
