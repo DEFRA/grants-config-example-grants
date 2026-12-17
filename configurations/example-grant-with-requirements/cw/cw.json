@@ -145,16 +145,16 @@
                 ],
                 "rows": [
                   {
-                    "text": "@.code"
+                    "text": "@.actionCode"
                   },
                   {
-                    "text": "@.sheetId"
+                    "text": "@.actionSheetId"
                   },
                   {
-                    "text": "@.parcelId"
+                    "text": "@.actionParcelId"
                   },
                   {
-                    "text": "@.quantity"
+                    "text": "@.actionQuantity"
                   }
                 ]
               },
@@ -186,16 +186,16 @@
                 ],
                 "rows": [
                   {
-                    "text": "@.code"
+                    "text": "@.itemCode"
                   },
                   {
-                    "text": "@.sheetId"
+                    "text": "@.itemSheetId"
                   },
                   {
-                    "text": "@.parcelId"
+                    "text": "@.itemParcelId"
                   },
                   {
-                    "text": "@.quantity"
+                    "text": "@.itemQuantity"
                   }
                 ]
               }

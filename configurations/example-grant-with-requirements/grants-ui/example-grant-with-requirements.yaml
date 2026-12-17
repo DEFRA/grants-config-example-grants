@@ -195,7 +195,7 @@ pages:
         min: 1
         max: 15
     components:
-      - name: code
+      - name: actionCode
         title: Action
         type: RadiosField
         list: 3f5f9738-20b2-46d6-8714-34ceec3d4373
@@ -206,7 +206,7 @@ pages:
         shortDescription: Action
         id: 72ddce44-454b-4352-84c0-8e9b4ff74fce
         schema: {}
-      - name: parcelId
+      - name: actionParcelId
         title: Parcel number
         type: RadiosField
         list: 9171980c-f095-4ca2-96bc-7ac542d2a118
@@ -217,7 +217,7 @@ pages:
         shortDescription: Parcel number
         id: 3a6f3348-a531-4981-8626-e9baabbf9861
         schema: {}
-      - name: sheetId
+      - name: actionSheetId
         title: Sheet
         type: RadiosField
         list: 5cd61134-0d72-41c3-87e7-f468ca9f8627
@@ -228,7 +228,7 @@ pages:
         id: d1771efd-19b8-4f27-b028-6716f3aa8b0b
         schema: {}
       # The maximum is the smallest parcel area, so an action always fits its parcel
-      - name: quantity
+      - name: actionQuantity
         title: Area for this action
         type: NumberField
         hint: Up to 10 hectares
@@ -258,7 +258,7 @@ pages:
         min: 1
         max: 6
     components:
-      - name: code
+      - name: itemCode
         title: Capital item
         type: RadiosField
         list: 15d90f13-a181-4ff6-83ca-602b5945785d
@@ -268,7 +268,7 @@ pages:
         shortDescription: Capital item
         id: 76ea565b-5790-4121-886d-b2714a9901f1
         schema: {}
-      - name: parcelId
+      - name: itemParcelId
         title: Parcel number
         type: RadiosField
         list: 9171980c-f095-4ca2-96bc-7ac542d2a118
@@ -279,7 +279,7 @@ pages:
         shortDescription: Parcel number
         id: 69ee20c2-c97d-4660-8ebb-139d6d72dbee
         schema: {}
-      - name: sheetId
+      - name: itemSheetId
         title: Sheet
         type: RadiosField
         list: 5cd61134-0d72-41c3-87e7-f468ca9f8627
@@ -289,7 +289,7 @@ pages:
         shortDescription: Sheet
         id: 61c839ae-6783-45d3-aa5b-8221ce655588
         schema: {}
-      - name: quantity
+      - name: itemQuantity
         title: Quantity
         type: NumberField
         hint: Metres of wall or number of gates
