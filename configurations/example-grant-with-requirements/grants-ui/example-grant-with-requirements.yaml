@@ -1,0 +1,398 @@
+engine: V2
+name: Example grant with requirements
+metadata:
+  id: 63eb1c8a-0682-47d5-b1dd-272639cc5208
+  surveyLabel: Example grant with requirements
+  enabledInProd: false
+  referenceNumberPrefix: EGWR
+  supportEmail: support@defra.gov.uk
+  cookieConsent:
+    enabled: true
+    serviceName: Farm and land service
+    cookiePolicyUrl: /cookies
+    expiryDays: 365
+  grantRedirectRules:
+    preSubmission:
+      - toPath: /summary
+
+    postSubmission:
+      # Cleared
+      - fromGrantsStatus: SUBMITTED
+        gasStatus: APPLICATION_WITHDRAWN
+        toGrantsStatus: CLEARED
+        toPath: /start
+
+      # Customer-visible agreement statuses
+      - fromGrantsStatus: SUBMITTED
+        gasStatus: AGREEMENT_OFFERED,AGREEMENT_ACCEPTED
+        toGrantsStatus: SUBMITTED
+        toPath: /agreement
+
+      # Default fallback
+      - fromGrantsStatus: default
+        gasStatus: default
+        toGrantsStatus: SUBMITTED
+        toPath: /confirmation
+    excludedPaths: ['print-submitted-application']
+  permissions:
+    enforce: false
+  detailsPage:
+    # GAS rejects null values, so only ask for the fields its questions schema requires
+    query:
+      name: Business
+      entities:
+        - name: customer
+          variableName: crn
+          variableSource: credentials.crn
+          fields:
+            - path: info
+              fields:
+                - path: name
+                  fields:
+                    - path: first
+                    - path: last
+        - name: business
+          variableName: sbi
+          variableSource: credentials.sbi
+          fields:
+            - path: info
+              fields:
+                - path: reference
+                - path: name
+                - path: address
+                  fields:
+                    - path: line1
+                    - path: city
+                    - path: postalCode
+    responseMapping:
+      business: data.business.info
+      customer: data.customer.info
+    displaySections:
+      - title: Applicant details
+        fields:
+          - label: Applicant name
+            sourcePath: customer.name
+            format: fullName
+      - title: Organisation details
+        fields:
+          - label: Organisation name
+            sourcePath: business.name
+          - label: Single Business Identifier (SBI) number
+            sourceType: credentials
+            sourcePath: sbi
+          - label: Organisation address
+            sourcePath: business.address
+            format: address
+pages:
+  - title: Example grant with requirements
+    path: /start
+    controller: StartPageController
+    id: 78fa7927-0d96-403f-8645-f35f3af480b4
+    components:
+      - name: startInfo
+        title: Html
+        type: Html
+        id: c1894127-2b3e-4b1e-8518-1f305119d02b
+        content: |
+          <p class="govuk-body">This is a demonstration. It creates an application whose agreement has requirements for caseworkers to tailor.</p>
+          <p class="govuk-body">You will choose actions and capital items for example land parcels on sheet SX0679.</p>
+          <h2 class="govuk-heading-m">Suggested answers</h2>
+          <p class="govuk-body">These answers use every action and capital item.</p>
+          <table class="govuk-table">
+            <thead class="govuk-table__head">
+              <tr class="govuk-table__row">
+                <th scope="col" class="govuk-table__header">Parcel</th>
+                <th scope="col" class="govuk-table__header">Actions</th>
+                <th scope="col" class="govuk-table__header">Capital items</th>
+              </tr>
+            </thead>
+            <tbody class="govuk-table__body">
+              <tr class="govuk-table__row">
+                <th scope="row" class="govuk-table__header">9238</th>
+                <td class="govuk-table__cell">CGS22, CGS24, CSP6, CSP17</td>
+                <td class="govuk-table__cell">None</td>
+              </tr>
+              <tr class="govuk-table__row">
+                <th scope="row" class="govuk-table__header">9239</th>
+                <td class="govuk-table__cell">CGS26</td>
+                <td class="govuk-table__cell">FG12</td>
+              </tr>
+              <tr class="govuk-table__row">
+                <th scope="row" class="govuk-table__header">1001</th>
+                <td class="govuk-table__cell">CGS22, CSP17</td>
+                <td class="govuk-table__cell">BN12</td>
+              </tr>
+            </tbody>
+          </table>
+
+  - title: Check your details
+    path: /check-details
+    controller: CheckDetailsController
+    id: d06c627f-9691-4182-bfac-4cd7f13de30f
+
+  # The repeat and component names below are the property names in the GAS
+  # questions schema: Grants UI submits the answers to GAS unchanged.
+  - title: Add a land parcel
+    path: /land-parcels
+    controller: RepeatPageController
+    id: c81f831d-b46d-472b-8d53-ccdc89659b2e
+    repeat:
+      options:
+        name: parcels
+        title: Land parcel
+      schema:
+        min: 1
+        max: 3
+    components:
+      - name: parcelId
+        title: Parcel number
+        type: RadiosField
+        list: 9171980c-f095-4ca2-96bc-7ac542d2a118
+        hint: Add each parcel once
+        options:
+          customValidationMessages:
+            any.required: Select a parcel number
+        shortDescription: Parcel number
+        id: 1419f54d-2196-4f8e-b2b0-392b30496d9d
+        schema: {}
+      - name: sheetId
+        title: Sheet
+        type: RadiosField
+        list: 5cd61134-0d72-41c3-87e7-f468ca9f8627
+        options:
+          customValidationMessages:
+            any.required: Select the sheet
+        shortDescription: Sheet
+        id: c54454ed-267b-44ac-9b25-3f9d0914ec00
+        schema: {}
+      - name: area
+        title: Parcel area
+        type: NumberField
+        hint: Between 10 and 100 hectares
+        options:
+          suffix: hectares
+          classes: govuk-input--width-5
+          customValidationMessages:
+            any.required: Enter the parcel area
+            number.min: Parcel area must be 10 hectares or more
+            number.max: Parcel area must be 100 hectares or less
+        schema:
+          min: 10
+          max: 100
+          precision: 4
+        shortDescription: Parcel area in hectares
+        id: 10cb5c62-51ea-46e1-9f99-4b8b1479bc7e
+
+  - title: Add an action
+    path: /actions
+    controller: RepeatPageController
+    id: 1c1a050d-6767-4bd7-9663-a185f9f3e46c
+    repeat:
+      options:
+        name: actions
+        title: Action
+      schema:
+        min: 1
+        max: 15
+    components:
+      - name: code
+        title: Action
+        type: RadiosField
+        list: 3f5f9738-20b2-46d6-8714-34ceec3d4373
+        hint: Add each action once for a parcel
+        options:
+          customValidationMessages:
+            any.required: Select an action
+        shortDescription: Action
+        id: 72ddce44-454b-4352-84c0-8e9b4ff74fce
+        schema: {}
+      - name: parcelId
+        title: Parcel number
+        type: RadiosField
+        list: 9171980c-f095-4ca2-96bc-7ac542d2a118
+        hint: Select a parcel you have added to this application
+        options:
+          customValidationMessages:
+            any.required: Select a parcel number
+        shortDescription: Parcel number
+        id: 3a6f3348-a531-4981-8626-e9baabbf9861
+        schema: {}
+      - name: sheetId
+        title: Sheet
+        type: RadiosField
+        list: 5cd61134-0d72-41c3-87e7-f468ca9f8627
+        options:
+          customValidationMessages:
+            any.required: Select the sheet
+        shortDescription: Sheet
+        id: d1771efd-19b8-4f27-b028-6716f3aa8b0b
+        schema: {}
+      # The maximum is the smallest parcel area, so an action always fits its parcel
+      - name: quantity
+        title: Area for this action
+        type: NumberField
+        hint: Up to 10 hectares
+        options:
+          suffix: hectares
+          classes: govuk-input--width-5
+          customValidationMessages:
+            any.required: Enter the area for this action
+            number.min: Area for this action must be 0.1 hectares or more
+            number.max: Area for this action must be 10 hectares or less
+        schema:
+          min: 0.1
+          max: 10
+          precision: 4
+        shortDescription: Area in hectares
+        id: 1b26ec06-68e4-4174-81c5-07715f4a458a
+
+  - title: Add a capital item
+    path: /capital-items
+    controller: RepeatPageController
+    id: 26fdceed-93fe-4d93-b638-54eee4a0215b
+    repeat:
+      options:
+        name: capitalItems
+        title: Capital item
+      schema:
+        min: 1
+        max: 6
+    components:
+      - name: code
+        title: Capital item
+        type: RadiosField
+        list: 15d90f13-a181-4ff6-83ca-602b5945785d
+        options:
+          customValidationMessages:
+            any.required: Select a capital item
+        shortDescription: Capital item
+        id: 76ea565b-5790-4121-886d-b2714a9901f1
+        schema: {}
+      - name: parcelId
+        title: Parcel number
+        type: RadiosField
+        list: 9171980c-f095-4ca2-96bc-7ac542d2a118
+        hint: Select a parcel you have added to this application
+        options:
+          customValidationMessages:
+            any.required: Select a parcel number
+        shortDescription: Parcel number
+        id: 69ee20c2-c97d-4660-8ebb-139d6d72dbee
+        schema: {}
+      - name: sheetId
+        title: Sheet
+        type: RadiosField
+        list: 5cd61134-0d72-41c3-87e7-f468ca9f8627
+        options:
+          customValidationMessages:
+            any.required: Select the sheet
+        shortDescription: Sheet
+        id: 61c839ae-6783-45d3-aa5b-8221ce655588
+        schema: {}
+      - name: quantity
+        title: Quantity
+        type: NumberField
+        hint: Metres of wall or number of gates
+        options:
+          classes: govuk-input--width-5
+          customValidationMessages:
+            any.required: Enter the quantity
+            number.integer: Quantity must be a whole number
+            number.min: Quantity must be 1 or more
+            number.max: Quantity must be 1000 or less
+        schema:
+          min: 1
+          max: 1000
+          precision: 0
+        shortDescription: Quantity
+        id: 6e08c8a3-ae63-43b5-beb2-30fc24f9b1f6
+
+  - title: Check your answers
+    path: /summary
+    controller: CheckResponsesPageController
+    id: b34a4a48-80b1-496e-80e0-1ed7e3e52818
+
+  - title: Confirm and send
+    path: /declaration
+    controller: DeclarationPageController
+    id: 71c86384-f42b-4ddf-b15f-178e6235dfa2
+
+  - title: Confirmation
+    path: /confirmation
+    controller: ConfirmationPageController
+    id: 68a8865b-907c-4c08-99ca-4690b50335a5
+    config:
+      panelTitle: Application submitted
+      panelText: Your reference number
+    components:
+      - name: confirmationContent
+        title: Html
+        type: Html
+        id: bdcc22f5-b03f-41b6-98f0-20fa4f6f3e23
+        content: |
+          <h2 class="govuk-heading-m">What happens next</h2>
+          <p class="govuk-body">A caseworker starts the review in Caseworking, which creates the draft agreement and its requirements.</p>
+          <p class="govuk-body">When the agreement is offered, return to this service to view and accept it.</p>
+          <p class="govuk-body"><a class="govuk-link" href="/{{SLUG}}/print-submitted-application" target="_blank">View / Print submitted application (opens in new tab)</a></p>
+
+  - title: PrintSubmittedApplication
+    path: /print-submitted-application
+    controller: PrintSubmittedApplicationController
+    id: 949aa00a-aa25-4465-86e8-466d89882af5
+lists:
+  - title: Parcel numbers
+    name: parcelNumbersList
+    type: string
+    id: 9171980c-f095-4ca2-96bc-7ac542d2a118
+    items:
+      - text: '9238'
+        value: '9238'
+        id: 6d37c443-518f-4758-9ce4-c3e641b31b2f
+      - text: '9239'
+        value: '9239'
+        id: a6edca4b-ae6c-4791-9aa3-1333d38b2e47
+      - text: '1001'
+        value: '1001'
+        id: a7b9e602-5ffe-4bf1-965e-9e9c9eb366f4
+  - title: Sheets
+    name: sheetsList
+    type: string
+    id: 5cd61134-0d72-41c3-87e7-f468ca9f8627
+    items:
+      - text: SX0679
+        value: SX0679
+        id: db079333-2085-4640-ad25-aaf6bdd67650
+  - title: Actions
+    name: actionsList
+    type: string
+    id: 3f5f9738-20b2-46d6-8714-34ceec3d4373
+    items:
+      - text: 'CGS22: Manage priority habitat species-rich grassland'
+        value: CGS22
+        id: c825a3df-931d-4461-9be3-16e90638970e
+      - text: 'CGS24: Supplement: Haymaking (late cut)'
+        value: CGS24
+        id: da1b041f-dd33-44d1-9b18-b0a3cc0bd75f
+      - text: 'CGS26: Manage grassland with very low inputs'
+        value: CGS26
+        id: 3ee354a2-35c9-49bd-872f-1a8de2841467
+      - text: 'CSP6: Supplement: Cattle grazing (non-moorland)'
+        value: CSP6
+        id: bd532725-e665-410a-91e0-96463abcbb93
+      - text: 'CSP17: Supplement: Keep native breeds on grazed habitats (more than 80%)'
+        value: CSP17
+        id: f38f7b78-ec7c-4239-914b-a178b7bb7130
+  - title: Capital items
+    name: capitalItemsList
+    type: string
+    id: 15d90f13-a181-4ff6-83ca-602b5945785d
+    items:
+      - text: 'BN12: Stone wall restoration'
+        value: BN12
+        id: 02c33daf-0a19-4f98-aa3b-f370edd2af73
+      - text: 'FG12: Wooden field gate'
+        value: FG12
+        id: 8779a517-4242-4207-a587-24870204a07c
+sections: []
+conditions: []
+schema: 2
