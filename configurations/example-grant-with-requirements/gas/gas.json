@@ -15,6 +15,24 @@
       "questions": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
+        "fgReferences": [
+          {
+            "from": "actions",
+            "to": "parcels",
+            "fields": {
+              "actionSheetId": "sheetId",
+              "actionParcelId": "parcelId"
+            }
+          },
+          {
+            "from": "capitalItems",
+            "to": "parcels",
+            "fields": {
+              "itemSheetId": "sheetId",
+              "itemParcelId": "parcelId"
+            }
+          }
+        ],
         "properties": {
           "applicant": {
             "type": "object",
@@ -74,8 +92,9 @@
             "required": ["business", "customer"]
           },
           "parcels": {
-            "description": "Each sheetId and parcelId pair appears once. Agreement creation refuses a duplicate parcel.",
+            "description": "The land parcels in the application. Each parcel appears once.",
             "type": "array",
+            "fgUniqueBy": ["sheetId", "parcelId"],
             "minItems": 1,
             "items": {
               "type": "object",
@@ -97,56 +116,67 @@
             }
           },
           "actions": {
-            "description": "Each action's sheetId and parcelId name a parcel in parcels, and its quantity is no more than that parcel's area. Agreement creation refuses any other action.",
+            "description": "The actions on the parcels in this application. Each action appears once for a parcel.",
             "type": "array",
+            "fgUniqueBy": ["actionCode", "actionSheetId", "actionParcelId"],
             "minItems": 1,
             "items": {
               "type": "object",
               "properties": {
-                "code": {
+                "actionCode": {
                   "type": "string",
                   "enum": ["CGS22", "CGS24", "CGS26", "CSP17", "CSP6"]
                 },
-                "sheetId": {
+                "actionSheetId": {
                   "type": "string",
                   "pattern": "^[A-Z]{2}[0-9]{4}$"
                 },
-                "parcelId": {
+                "actionParcelId": {
                   "type": "string",
                   "pattern": "^[0-9]{4}$"
                 },
-                "quantity": {
+                "actionQuantity": {
                   "type": "number",
                   "exclusiveMinimum": 0
                 }
               },
-              "required": ["code", "sheetId", "parcelId", "quantity"]
+              "required": [
+                "actionCode",
+                "actionSheetId",
+                "actionParcelId",
+                "actionQuantity"
+              ]
             }
           },
           "capitalItems": {
-            "description": "Each item's sheetId and parcelId name a parcel in parcels. Agreement creation refuses any other item.",
+            "description": "The capital items on the parcels in this application. An item can appear more than once for a parcel.",
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
-                "code": {
+                "itemCode": {
                   "type": "string",
                   "enum": ["BN12", "FG12"]
                 },
-                "sheetId": {
+                "itemSheetId": {
                   "type": "string",
                   "pattern": "^[A-Z]{2}[0-9]{4}$"
                 },
-                "parcelId": {
+                "itemParcelId": {
                   "type": "string",
                   "pattern": "^[0-9]{4}$"
                 },
-                "quantity": {
+                "itemQuantity": {
                   "type": "number",
                   "exclusiveMinimum": 0
                 }
               },
-              "required": ["code", "sheetId", "parcelId", "quantity"]
+              "required": [
+                "itemCode",
+                "itemSheetId",
+                "itemParcelId",
+                "itemQuantity"
+              ]
             }
           }
         },
