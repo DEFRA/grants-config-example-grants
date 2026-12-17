@@ -1,5 +1,11 @@
 # grants-config-example-grants
 
+## 3.32.3
+
+### Patch Changes
+
+- f5ca919: Add an applicant journey to the example grant with requirements.
+
 ## 3.32.2
 
 ### Patch Changes
