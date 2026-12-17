@@ -2196,14 +2196,7 @@
         },
         {
           "component": "paragraph",
-          "items": [
-            {
-              "component": "url",
-              "text": "Countryside Stewardship Higher Tier: capital items",
-              "href": "https://www.gov.uk/government/publications/countryside-stewardship-higher-tier-get-ready-to-apply/countryside-stewardship-higher-tier-new-capital-items",
-              "classes": "govuk-link"
-            }
-          ]
+          "text": "Countryside Stewardship Higher Tier: capital items (https://www.gov.uk/government/publications/countryside-stewardship-higher-tier-get-ready-to-apply/countryside-stewardship-higher-tier-new-capital-items)"
         }
       ],
       "parameters": {}
