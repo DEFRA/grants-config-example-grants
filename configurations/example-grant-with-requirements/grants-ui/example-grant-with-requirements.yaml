@@ -136,10 +136,6 @@ pages:
     path: /land-parcels
     controller: RepeatPageController
     id: c81f831d-b46d-472b-8d53-ccdc89659b2e
-    config:
-      uniqueBy:
-        fields: [parcelId, sheetId]
-        message: You have already added this parcel
     repeat:
       options:
         name: parcels
@@ -191,16 +187,6 @@ pages:
     path: /actions
     controller: RepeatPageController
     id: 1c1a050d-6767-4bd7-9663-a185f9f3e46c
-    config:
-      uniqueBy:
-        fields: [actionCode, actionParcelId, actionSheetId]
-        message: You have already added this action for this parcel
-      references:
-        repeat: parcels
-        fields:
-          actionParcelId: parcelId
-          actionSheetId: sheetId
-        message: Select a parcel you have added
     repeat:
       options:
         name: actions
@@ -264,13 +250,6 @@ pages:
     path: /capital-items
     controller: RepeatPageController
     id: 26fdceed-93fe-4d93-b638-54eee4a0215b
-    config:
-      references:
-        repeat: parcels
-        fields:
-          itemParcelId: parcelId
-          itemSheetId: sheetId
-        message: Select a parcel you have added
     repeat:
       options:
         name: capitalItems
