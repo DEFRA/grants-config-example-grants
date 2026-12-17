@@ -600,62 +600,67 @@
             },
             {
               "component": "repeat",
-              "itemsRef": "jsonata:[$.agreement.actions^(code, parcel)]",
+              "itemsRef": "jsonata:[$distinct($.agreement.requirements[included = true and $count(subjectRefs[$ in $$.agreement.actions.id]) > 0].{'code': categoryCode, 'label': categoryLabel, 'order': categoryOrder})^(order)]",
               "items": [
                 {
                   "component": "heading",
                   "level": 3,
                   "size": "s",
-                  "condition": "jsonata:$count($.agreement.requirements[included = true and @.id in subjectRefs]) > 0",
-                  "text": "jsonata:$.agreement.requirements[included = true and @.id in subjectRefs][0].categoryLabel"
+                  "text": "@.label"
                 },
                 {
-                  "component": "table",
-                  "classes": "govuk-table--small-text-until-tablet table-bordered govuk-!-margin-bottom-0",
-                  "head": [
+                  "component": "repeat",
+                  "itemsRef": "jsonata:($category := @.code; $ids := $.agreement.requirements[included = true and categoryCode = $category].subjectRefs; [$.agreement.actions[id in $ids]^($match(code, /^[A-Z]+/).match, $number($match(code, /[0-9]+/).match), parcel).$merge([$, {'categoryCode': $category}])])",
+                  "items": [
                     {
-                      "text": "Action Code"
+                      "component": "table",
+                      "classes": "govuk-table--small-text-until-tablet table-bordered govuk-!-margin-bottom-0",
+                      "head": [
+                        {
+                          "text": "Action Code"
+                        },
+                        {
+                          "text": "@.code"
+                        },
+                        {
+                          "text": "@.description",
+                          "colspan": 2
+                        }
+                      ],
+                      "rowsRef": "jsonata:[{'area': 'Parcel Area: ' & $formatNumber($.agreement.parcels[id = @.parcel].area.quantity, '0.0000'), 'parcel': 'Parcel No.: ' & $replace(@.parcel, '-', ' '), 'quantity': 'Action Quantity: ' & $formatNumber(@.quantity, '0.0000') & ' HA'}]",
+                      "rows": [
+                        {
+                          "text": "Parcel Information"
+                        },
+                        {
+                          "text": "@.area"
+                        },
+                        {
+                          "text": "@.parcel"
+                        },
+                        {
+                          "text": "@.quantity"
+                        }
+                      ]
                     },
                     {
-                      "text": "@.code"
-                    },
-                    {
-                      "text": "@.description",
-                      "colspan": 2
-                    }
-                  ],
-                  "rowsRef": "jsonata:[{'area': 'Parcel Area: ' & $formatNumber($.agreement.parcels[id = @.parcel].area.quantity, '0.0000'), 'parcel': 'Parcel No.: ' & $replace(@.parcel, '-', ' '), 'quantity': 'Action Quantity: ' & $formatNumber(@.quantity, '0.0000') & ' HA'}]",
-                  "rows": [
-                    {
-                      "text": "Parcel Information"
-                    },
-                    {
-                      "text": "@.area"
-                    },
-                    {
-                      "text": "@.parcel"
-                    },
-                    {
-                      "text": "@.quantity"
-                    }
-                  ]
-                },
-                {
-                  "component": "table",
-                  "classes": "govuk-table--small-text-until-tablet table-bordered",
-                  "head": [
-                    {
-                      "text": "Prescriptions",
-                      "colspan": 2
-                    }
-                  ],
-                  "rowsRef": "jsonata:[$.agreement.requirements[included = true and @.id in subjectRefs]^(order)]",
-                  "rows": [
-                    {
-                      "text": "@.referenceCode"
-                    },
-                    {
-                      "text": "jsonata:@.status = 'complete' ? @.text : 'Not completed yet'"
+                      "component": "table",
+                      "classes": "govuk-table--small-text-until-tablet table-bordered",
+                      "head": [
+                        {
+                          "text": "Prescriptions",
+                          "colspan": 2
+                        }
+                      ],
+                      "rowsRef": "jsonata:[$.agreement.requirements[included = true and categoryCode = @.categoryCode and @.id in subjectRefs]^(order)]",
+                      "rows": [
+                        {
+                          "text": "@.referenceCode"
+                        },
+                        {
+                          "text": "jsonata:@.status = 'complete' ? @.text : 'Not completed yet'"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -817,58 +822,63 @@
             },
             {
               "component": "repeat",
-              "itemsRef": "jsonata:[$.agreement.items^(code, parcel)]",
+              "itemsRef": "jsonata:[$distinct($.agreement.requirements[included = true and $count(subjectRefs[$ in $$.agreement.items.id]) > 0].{'code': categoryCode, 'label': categoryLabel, 'order': categoryOrder})^(order)]",
               "items": [
                 {
                   "component": "heading",
                   "level": 3,
                   "size": "s",
-                  "condition": "jsonata:$count($.agreement.requirements[included = true and @.id in subjectRefs]) > 0",
-                  "text": "jsonata:$.agreement.requirements[included = true and @.id in subjectRefs][0].categoryLabel"
+                  "text": "@.label"
                 },
                 {
-                  "component": "table",
-                  "classes": "govuk-table--small-text-until-tablet table-bordered govuk-!-margin-bottom-0",
-                  "head": [
+                  "component": "repeat",
+                  "itemsRef": "jsonata:($category := @.code; $ids := $.agreement.requirements[included = true and categoryCode = $category].subjectRefs; [$.agreement.items[id in $ids]^($match(code, /^[A-Z]+/).match, $number($match(code, /[0-9]+/).match), parcel).$merge([$, {'categoryCode': $category}])])",
+                  "items": [
                     {
-                      "text": "Item Code"
+                      "component": "table",
+                      "classes": "govuk-table--small-text-until-tablet table-bordered govuk-!-margin-bottom-0",
+                      "head": [
+                        {
+                          "text": "Item Code"
+                        },
+                        {
+                          "text": "@.code"
+                        },
+                        {
+                          "text": "@.description"
+                        }
+                      ],
+                      "rowsRef": "jsonata:[{'parcel': $replace(@.parcel, '-', ' ')}]",
+                      "rows": [
+                        {
+                          "text": "Parcel No.:"
+                        },
+                        {
+                          "text": "@.parcel"
+                        },
+                        {
+                          "text": ""
+                        }
+                      ]
                     },
                     {
-                      "text": "@.code"
-                    },
-                    {
-                      "text": "@.description"
-                    }
-                  ],
-                  "rowsRef": "jsonata:[{'parcel': $replace(@.parcel, '-', ' ')}]",
-                  "rows": [
-                    {
-                      "text": "Parcel No.:"
-                    },
-                    {
-                      "text": "@.parcel"
-                    },
-                    {
-                      "text": ""
-                    }
-                  ]
-                },
-                {
-                  "component": "table",
-                  "classes": "govuk-table--small-text-until-tablet table-bordered",
-                  "head": [
-                    {
-                      "text": "Specifications",
-                      "colspan": 2
-                    }
-                  ],
-                  "rowsRef": "jsonata:[$.agreement.requirements[included = true and @.id in subjectRefs]^(order)]",
-                  "rows": [
-                    {
-                      "text": "@.referenceCode"
-                    },
-                    {
-                      "text": "jsonata:@.status = 'complete' ? @.text : 'Not completed yet'"
+                      "component": "table",
+                      "classes": "govuk-table--small-text-until-tablet table-bordered",
+                      "head": [
+                        {
+                          "text": "Specifications",
+                          "colspan": 2
+                        }
+                      ],
+                      "rowsRef": "jsonata:[$.agreement.requirements[included = true and categoryCode = @.categoryCode and @.id in subjectRefs]^(order)]",
+                      "rows": [
+                        {
+                          "text": "@.referenceCode"
+                        },
+                        {
+                          "text": "jsonata:@.status = 'complete' ? @.text : 'Not completed yet'"
+                        }
+                      ]
                     }
                   ]
                 }
