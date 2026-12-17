@@ -1,5 +1,11 @@
 # grants-config-example-grants
 
+## 3.32.4
+
+### Patch Changes
+
+- 24549c6: Show paragraphs and bullet points in the example grant agreement's requirement tables, and show the capital items evidence link as plain text.
+
 ## 3.32.3
 
 ### Patch Changes
