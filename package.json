@@ -1,6 +1,6 @@
 {
   "name": "grants-config-example-grants",
-  "version": "3.32.4",
+  "version": "3.32.5",
   "description": "grants-config-example-grants",
   "main": "src/index.js",
   "type": "module",
