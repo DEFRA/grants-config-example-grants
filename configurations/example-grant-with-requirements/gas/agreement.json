@@ -658,7 +658,8 @@
                           "text": "@.referenceCode"
                         },
                         {
-                          "text": "jsonata:@.status = 'complete' ? @.text : 'Not completed yet'"
+                          "component": "container",
+                          "items": "jsonata:@.status = 'complete' ? @.components : [{'component': 'text', 'text': 'Not completed yet'}]"
                         }
                       ]
                     }
@@ -876,7 +877,8 @@
                           "text": "@.referenceCode"
                         },
                         {
-                          "text": "jsonata:@.status = 'complete' ? @.text : 'Not completed yet'"
+                          "component": "container",
+                          "items": "jsonata:@.status = 'complete' ? @.components : [{'component': 'text', 'text': 'Not completed yet'}]"
                         }
                       ]
                     }
@@ -1173,13 +1175,14 @@
                           "text": "Applies to"
                         }
                       ],
-                      "rowsRef": "jsonata:[$.agreement.requirements[included = true and categoryCode = @.code]^(order).{'referenceCode': referenceCode, 'text': text, 'appliesTo': $count(subjectRefs) = 0 ? 'Whole agreement' : $join(subjectRefs.($ref := $; $append($$.agreement.actions, $$.agreement.items)[id = $ref].(code & ', parcel ' & $replace(parcel, '-', ' '))), '; ')}]",
+                      "rowsRef": "jsonata:[$.agreement.requirements[included = true and categoryCode = @.code]^(order).{'referenceCode': referenceCode, 'components': components, 'appliesTo': $count(subjectRefs) = 0 ? 'Whole agreement' : $join(subjectRefs.($ref := $; $append($$.agreement.actions, $$.agreement.items)[id = $ref].(code & ', parcel ' & $replace(parcel, '-', ' '))), '; ')}]",
                       "rows": [
                         {
                           "text": "@.referenceCode"
                         },
                         {
-                          "text": "@.text"
+                          "component": "container",
+                          "items": "@.components"
                         },
                         {
                           "text": "@.appliesTo"
