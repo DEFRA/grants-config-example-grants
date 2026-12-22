@@ -747,6 +747,7 @@
                 {
                   "targetPosition": "PRE_AWARD:CUSTOMER_AGREEMENT_REVIEW:AGREEMENT_OFFERED",
                   "checkTasks": true,
+                  "sendComms": ["DRAFT_AGREEMENT_READY"],
                   "action": {
                     "code": "AGREEMENT_SENT",
                     "name": "Confirm agreement sent",
@@ -1464,5 +1465,21 @@
     }
   },
   "endpoints": [],
-  "externalActions": []
+  "externalActions": [],
+  "comms": [
+    {
+      "code": "DRAFT_AGREEMENT_READY",
+      "name": "Agreement offer email",
+      "notifyTemplateId": "cc1e86b1-3a12-4988-ac77-ac79f537d00a",
+      "recipient": "sbi",
+      "crn": "$.payload.identifiers.crn",
+      "sbi": "$.payload.identifiers.sbi",
+      "personalisation": {
+        "personName": "",
+        "caseReference": "$.caseRef",
+        "grantType": "Pigs Might Fly"
+      },
+      "emailReplyToId": "da1afd3e-3368-4c3e-b239-76676471c2d4"
+    }
+  ]
 }
